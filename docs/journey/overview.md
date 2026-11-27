@@ -14,7 +14,8 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - Dataverse table for requests, with Dataverse MCP as the agent's tool
 - Python Azure Function (Flex Consumption) mocking the leasing catalogue, used through a custom connector
 - Two Copilot Studio workflows for approval, with human in the loop
-- Build tooling: `msagent` CLI and the `msagent-assistant` plugin, Dataverse MCP, Copilot Studio MCP as a backup
+- Build tooling: `msagent` CLI and the `msagent-assistant` plugin (its skills, such as `create-agent`, guide the coding agent step by step), Dataverse MCP, Copilot Studio MCP as a backup
+- Coding agents: Claude (desktop app) for planning, data, SharePoint content and the API; Claude Code (CLI) with the `msagent-assistant` plugin for the agent itself
 
 ## Key decisions
 
@@ -24,8 +25,11 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - The Dataverse table structure was created with the Dataverse MCP server, not in the maker portal. The requester is identified by the built-in Created by column; no approver is stored. See [2026-11-27 Dataverse and SharePoint](2026-11-27-dataverse-and-sharepoint.md).
 - The Car Search API mock has no business rules. It filters the catalogue and returns at most 3 cars; the price cap and fuel rule stay in the skill. Deployed from Azure Cloud Shell, with a Swagger 2.0 definition for the connector. See [2026-11-27 Car Search API](2026-11-27-car-search-api.md).
 
+- The agent is authored locally with the `msagent` CLI in `Copilot Studio/` and deployed as a development draft. Its schema name uses the `mpk` publisher prefix instead of msagent's default `cr_`. See [2026-11-27 Agent base](2026-11-27-agent-base.md).
+
 ## Sessions
 
 - [2026-11-27 · Planning](2026-11-27-planning.md)
 - [2026-11-27 · Dataverse table and SharePoint content](2026-11-27-dataverse-and-sharepoint.md)
 - [2026-11-27 · Car Search API](2026-11-27-car-search-api.md)
+- [2026-11-27 · Agent base and first instructions](2026-11-27-agent-base.md)

@@ -6,11 +6,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Demo agent for the ESPC26 session "Can AI Build Your Copilot Studio Agent? Let's Test the Limits". The project is a Microsoft Copilot Studio agent (a car demo).
 
+## Source of truth: the agent plan
+
+**`Planning/agent-plan.md` is the authoritative solution description.** Read it before building anything. It holds the goal and scope, business rules, architecture, the `mpk_carrequest` data model, component specs (skill, Car Search API, agent instructions and configuration, the two workflows, knowledge), tooling, the **build list B1–B11 with acceptance criteria**, test cases T1–T14, risks and open questions. Build in the order of the build list, and treat the plan's business rules as authoritative (they live only in the `company-car-request` skill). If you deviate from the plan, record the decision in the journey entry and update the plan.
+
+Other planning inputs live in `Planning/` (meeting transcript and notes, `ESPC26-Tooling-and-Demo.md`, the `Car Policies/` .docx files). `Planning/Claude outputs/` holds earlier drafts of the Car Search API; the deployed version is in `Azure Function/`.
+
 ## Current state
 
-The repository is newly initialized and contains only `README.md`, `LICENSE` and a VS Code `.code-workspace` file. It has no source code, build system, tests or lint configuration yet, so there are no build, test or lint commands to document.
+Repository contents:
 
-Update this file once the agent's solution files are added. Record how they are exported, imported or deployed, and how the agent is structured (topics, knowledge sources, tools and so on).
+- `Planning/` — plan and planning inputs (see above).
+- `Azure Function/` — Car Search API (Python Azure Function in `src/`, `openapi.yaml` for the custom connector, deployment zip, setup guide `Azure-Function.md`). Build item B4 (and the connector definition for B5).
+- `Copilot Studio/` — the `msagent` project root (B1). `Company Car Assistant/settings.mcs.yml` holds the agent settings and instructions (schema `mpk_companycarassistant`, environment *ESPC Car Demo · QA*). Deploy and pull commands and IDs are in `docs/technical.md`. Don't edit `.config/`, `.mcs/` or `agent.sync.yaml` by hand; `.mcs/` is git-ignored. From Git Bash, call the CLI as `msagent.cmd`.
+- `docs/technical.md` — solution documentation.
+- `docs/journey/` — build journey entries; Dataverse table and SharePoint content (B2, B3) were done in earlier sessions, see the entries there.
+- `README.md`, `CHANGELOG.md`, `LICENSE`, `.code-workspace`.
+
+The agent so far has instructions only. Still to come: the skill, tools, knowledge, workflows and channels (B5–B11). There are no automated build, test or lint commands yet; the agent is tested in the Copilot Studio Evaluate tab (T1–T14 in the plan).
+
+Tooling (details in plan section 6): `msagent` CLI and `msagent-assistant` plugin for agent, skill, knowledge, channels and workflows; Dataverse MCP for the table; Azure Functions Core Tools for the function. Environment-bound steps (connections, security roles, publishing, sharing) need the user; ask rather than assume.
+
+Update this section as the solution files are added. Record how they are exported, imported or deployed, and how the agent is structured (topics, knowledge sources, tools and so on).
 
 ## Documentation structure
 

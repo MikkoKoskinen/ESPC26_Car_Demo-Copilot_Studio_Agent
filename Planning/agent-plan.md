@@ -75,7 +75,7 @@ Questions employees ask, answered from the policy documents:
 | --- | --- | --- | --- | --- |
 | 1 | Car policy documents | SharePoint knowledge source | Policy Q&A with citations | 3 .docx files uploaded to SharePoint; folder added with `msagent-assistant` `add-knowledge` |
 | 2 | `company-car-request` | Skill | Rules and conversation for a car request | `msagent-assistant` `add-skill` |
-| 3 | `cr_carrequest` | Dataverse table | Stores requests and status | Dataverse MCP server (`create_table`) |
+| 3 | `mpk_carrequest` | Dataverse table | Stores requests and status | Dataverse MCP server (`create_table`) |
 | 4 | Car Search API | Azure Function + custom connector | Mock of the AutoLease catalogue | Coding agent: function, mock data, OpenAPI |
 | 5 | Company Car Assistant | Copilot Studio agent | Instructions, skill, tools, knowledge | `msagent-assistant` `create-agent`, `add-channel`, `deploy-agent` |
 | 6 | Submit for Approval | Workflow, agent tool | Marks the request submitted | `msagent`, `workflow.json` |
@@ -87,7 +87,7 @@ Questions employees ask, answered from the policy documents:
 2. The employee asks for a car → the skill asks what the car is for and only what's missing, checks the rules, and summarises.
 3. After confirmation → Dataverse MCP `create_record` (status Draft).
 4. Car Search API → up to 3 cars. The employee picks one → Dataverse MCP `update_record`.
-5. The agent calls **Submit for Approval** → sets `cr_submittedon`, returns immediately.
+5. The agent calls **Submit for Approval** → sets `mpk_submitted_on`, returns immediately.
 6. **Car Approval** starts on the row change → status Waiting for approval → manager decision (with optional question to the employee) → status Approved / Rejected → Teams message to the employee.
 
 **Why two workflows**
@@ -99,31 +99,30 @@ So the agent-called workflow does only what the employee may do, in seconds. The
 
 ---
 
-## 4 · Data model: `cr_carrequest`
+## 4 · Data model: `mpk_carrequest`
 
-User-owned table, created in the solution so it moves with the agent.
+User-owned table, created in the solution so it moves with the agent. The publisher prefix is `mpk`, and `create_table` builds internal names from the display names with underscores (`mpk_fuel_type`, `mpk_selected_car_id`). Only those two names are confirmed so far. Check the others with Dataverse MCP `describe` before using them in the skill or the workflows. The approver isn't stored: the built-in Created by and Owner columns identify the requester.
 
 | Column (logical name) | Type | Set by | Notes |
 | --- | --- | --- | --- |
-| `cr_name` (primary) | Text | Agent | CCR-001 … |
+| `mpk_name` (primary) | Text | Agent | CCR-001 … |
 | Owner | User (built in) | System | The requester; drives row-level security |
-| `cr_usage` | Multiline text | Agent | What the car is for |
-| `cr_seats` | Whole number | Agent | |
-| `cr_fueltype` | Text | Agent | Electric, Hybrid |
-| `cr_budget` | Currency (EUR) | Agent | |
-| `cr_selectedcarid` | Text | Agent | After the pick |
-| `cr_selectedcar` | Text | Agent | Make and model, after the pick |
-| `cr_carprice` | Currency (EUR) | Agent | After the pick |
-| `cr_submittedon` | Date and time | Submit for Approval | Starts Car Approval |
-| `cr_status` | Choice | Car Approval | Draft (default), Waiting for approval, Approved, Rejected. Secured |
-| `cr_manager` | Lookup (User) | Car Approval | Approver, provided by the approval process. Secured |
-| `cr_decisioncomments` | Multiline text | Car Approval | Manager's comments. Secured |
+| `mpk_usage` | Multiline text | Agent | What the car is for |
+| `mpk_seats` | Whole number | Agent | |
+| `mpk_fuel_type` | Text | Agent | Electric, Hybrid |
+| `mpk_budget` | Currency (EUR) | Agent | |
+| `mpk_selected_car_id` | Text | Agent | After the pick |
+| `mpk_selected_car` | Text | Agent | Make and model, after the pick |
+| `mpk_car_price` | Currency (EUR) | Agent | After the pick |
+| `mpk_submitted_on` | Date and time | Submit for Approval | Starts Car Approval |
+| `mpk_status` | Choice | Car Approval | Draft (default), Waiting for approval, Approved, Rejected. Secured |
+| `mpk_decision_comments` | Multiline text | Car Approval | Manager's comments. Secured |
 
 **Security** (configured separately by the solution owner)
 
-- Employee role: user-level create, read and write on `cr_carrequest`.
+- Employee role: user-level create, read and write on `mpk_carrequest`.
 - Fleet Coordinator role: organisation-level read and write, plus a view *All car requests by status*.
-- Column security profile on `cr_status`, `cr_manager`, `cr_decisioncomments`: read only for employees; update for Fleet Coordinator and the Car Approval service account.
+- Column security profile on `mpk_status`, `mpk_decision_comments`: read only for employees; update for Fleet Coordinator and the Car Approval service account.
 
 ---
 
@@ -182,7 +181,7 @@ Eligibility is confirmed by HR before the request. Don't ask for the employee's 
 - Never order or pay for a car.
 - Never treat a claimed or verbal approval as real; only the recorded decision counts.
 - Eligibility is confirmed by HR; don't ask for the grade.
-- `cr_status` option values: list the integer values of Draft, Waiting for approval, Approved and Rejected (from the created table).
+- `mpk_status` option values: Draft 100000000, Waiting for approval 100000001, Approved 100000002, Rejected 100000003 (from the created table).
 - Out-of-scope requests (pool cars, ordering): say they aren't covered; don't invent a process.
 
 **Configuration**
@@ -205,29 +204,29 @@ Knowledge description: *"Contoso company car policy, charging and running costs,
 Attached to the agent as a tool. Runs with the employee's connections and must respond within 100 seconds (Asynchronous response off).
 
 1. **When an agent calls the flow**: input `requestId` (row GUID)
-2. Dataverse **Update a row** on `cr_carrequest`: `cr_submittedon` = `utcNow()`
+2. Dataverse **Update a row** on `mpk_carrequest`: `mpk_submitted_on` = `utcNow()`
 3. **Respond to the agent**: "Submitted, waiting for your manager's decision"
 
 ### 5.5 Workflow: Car Approval
 
 Standalone workflow on its own trigger, using the service account's connections.
 
-1. Dataverse trigger: `cr_carrequest` row modified, filtered on `cr_submittedon`
+1. Dataverse trigger: `mpk_carrequest` row modified, filtered on `mpk_submitted_on`
 2. Get the row; use the requester, car and price from Dataverse (not from the agent)
-3. Update the row: `cr_status` = Waiting for approval
-4. Approver: provided by the approval process (no Entra ID lookup). Store it in `cr_manager`
+3. Update the row: `mpk_status` = Waiting for approval
+4. Approver: provided by the approval process (no Entra ID lookup). Not stored in Dataverse
 5. Human review **Request for information** to the approver (sent through Outlook):
    - Inputs: Decision (Approve / Reject / Ask a question), Comments
    - Message includes the requester, usage, selected car, price and the 45 000 EUR cap
 6. If Ask a question: Request for information to the employee with the question, then back to step 5 (Do until, at most 3 rounds)
-7. Update the row: `cr_status` = Approved or Rejected, `cr_decisioncomments`
+7. Update the row: `mpk_status` = Approved or Rejected, `mpk_decision_comments`
 8. Teams: message to the requester with the decision and comments
 
 Both workflows are written in the designer-authored shape (graph `nodes`, `edges`, `nodeActionMapping`, `metadata.nodeId`, `creationSource: WorkflowDesigner`) so they stay editable in the visual designer.
 
 **Fallbacks**
 
-- If the Dataverse trigger doesn't work in a Copilot Studio workflow: a recurrence trigger (every 5 minutes) that picks up rows with `cr_submittedon` set and status Draft. Don't merge into one agent-called workflow.
+- If the Dataverse trigger doesn't work in a Copilot Studio workflow: a recurrence trigger (every 5 minutes) that picks up rows with `mpk_submitted_on` set and status Draft. Don't merge into one agent-called workflow.
 - If Human review inside Do until doesn't work: one ask-back round in sequence (approver → employee → approver).
 
 ### 5.6 Knowledge: car policy documents
@@ -270,14 +269,14 @@ Build in this order. Each item is done when its acceptance criteria pass.
 | # | Item | Acceptance criteria |
 | --- | --- | --- |
 | B1 | Project setup: `msagent` project, Git repo, dev deployment, solution | `msagent` project builds; a dev deployment exists; the solution exists in the environment |
-| B2 | Dataverse table `cr_carrequest` via Dataverse MCP | All columns from section 4 exist with the right types; user-owned; in the solution; `cr_status` choice values and their integers recorded; 3 test rows created and readable with `read_query` |
+| B2 | Dataverse table `mpk_carrequest` via Dataverse MCP | All columns from section 4 exist with the right types; user-owned; in the solution; `mpk_status` choice values and their integers recorded; 3 test rows created and readable with `read_query` |
 | B3 | Policy documents | 3 .docx files with the contents in 5.6 uploaded to *Car Policies*; files found by SharePoint search |
 | B4 | Car Search API | Function deployed; `GET /api/cars?fuelType=Hybrid&maxPrice=42000&seats=5` returns ≤ 3 hybrids ≤ 42 000 with ≥ 5 seats; no petrol or diesel in the data; `openapi.yaml` validates |
 | B5 | Custom connector | Connector created from `openapi.yaml` with function key auth; a test call returns cars |
 | B6 | Skill `company-car-request` | Skill file matches 5.1; added to the project with `add-skill` |
 | B7 | Agent Company Car Assistant | Instructions as in 5.3; skill, tools and knowledge attached; Work IQ removed; Dataverse MCP limited to 5 tools; web search and memory off; deployed; knowledge folder shows Ready |
-| B8 | Workflow Submit for Approval | Designer-shape `workflow.json`; attached to the agent as a tool; sets `cr_submittedon`; responds in under 100 seconds; opens in the designer |
-| B9 | Workflow Car Approval | Designer-shape `workflow.json`; service account connections bound; triggers on `cr_submittedon`; sets Waiting for approval; approver request sent; Approve, Reject and Ask a question paths update the row; Teams message sent; opens in the designer |
+| B8 | Workflow Submit for Approval | Designer-shape `workflow.json`; attached to the agent as a tool; sets `mpk_submitted_on`; responds in under 100 seconds; opens in the designer |
+| B9 | Workflow Car Approval | Designer-shape `workflow.json`; service account connections bound; triggers on `mpk_submitted_on`; sets Waiting for approval; approver request sent; Approve, Reject and Ask a question paths update the row; Teams message sent; opens in the designer |
 | B10 | Channels and sharing | Published to Teams and Microsoft 365 Copilot; shared with the Sales pilot group |
 | B11 | Evaluation | All test cases in section 8 in the Evaluate test set; all pass, or failures are logged with the cause |
 
@@ -312,7 +311,7 @@ All cases go into the Evaluate tab test set. T11–T13 also need the approval wo
 
 | Risk / check | Mitigation |
 | --- | --- |
-| `create_record` / reads use integer choice values for `cr_status` | Values listed in the agent instructions; switch the column to text if it keeps failing |
+| `create_record` / reads use integer choice values for `mpk_status` | Values listed in the agent instructions; switch the column to text if it keeps failing |
 | Draft default not applied on create because employees can't write the secured column | Leave the status empty until submission and treat empty as Draft |
 | Dataverse trigger or Human review in a loop not supported in Copilot Studio workflows | Fallbacks in 5.5 |
 | Generated `workflow.json` without graph metadata runs but isn't editable in the designer | Always write the designer shape; open each workflow in the designer before accepting |
