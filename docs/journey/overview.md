@@ -21,7 +21,9 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - Car rules live in one skill; the workflows don't check rules.
 - Approval is split into an agent-called workflow (runs as the employee) and a separately triggered approval workflow (runs on a service account). See [2026-11-27 planning](2026-11-27-planning.md).
 - Scope is kept to what the agent build needs: no grade check, no manager lookup, no ordering.
+- The Dataverse table structure was created with the Dataverse MCP server, not in the maker portal. The requester is identified by the built-in Created by column; no approver is stored. See [2026-11-27 Dataverse and SharePoint](2026-11-27-dataverse-and-sharepoint.md).
 
 ## Sessions
 
 - [2026-11-27 · Planning](2026-11-27-planning.md)
+- [2026-11-27 · Dataverse table and SharePoint content](2026-11-27-dataverse-and-sharepoint.md)
