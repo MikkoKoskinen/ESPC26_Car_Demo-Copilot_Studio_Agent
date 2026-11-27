@@ -1,0 +1,144 @@
+swagger: '2.0'
+info:
+  title: Contoso Car Search
+  description: >-
+    Mock of the AutoLease leasing catalogue for the Contoso Company Car Assistant.
+    Searches company cars (electric and hybrid) and returns at most 3 cars.
+  version: '1.0'
+host: <your-function-app-hostname>   # replaced in step 5 of the README, without https://
+basePath: /api
+schemes:
+  - https
+produces:
+  - application/json
+securityDefinitions:
+  apiKey:
+    type: apiKey
+    in: header
+    name: x-functions-key
+security:
+  - apiKey: []
+paths:
+  /cars:
+    get:
+      operationId: SearchCars
+      summary: Search company cars
+      description: >-
+        Searches the leasing catalogue for company cars that match the request.
+        Use after the employee has confirmed the car request. Returns at most 3 cars,
+        most expensive first within the price limit.
+      parameters:
+        - name: fuelType
+          in: query
+          required: false
+          type: string
+          enum: [Electric, Hybrid]
+          x-ms-summary: Fuel type
+          description: Fuel type of the car. Electric or Hybrid.
+        - name: maxPrice
+          in: query
+          required: false
+          type: number
+          x-ms-summary: Maximum price (EUR)
+          description: Highest car price in EUR including VAT.
+        - name: seats
+          in: query
+          required: false
+          type: integer
+          x-ms-summary: Minimum seats
+          description: Minimum number of seats the car must have.
+        - name: minRangeKm
+          in: query
+          required: false
+          type: integer
+          x-ms-summary: Minimum range (km)
+          description: Minimum driving range in km. Use when the employee drives long distances.
+        - name: top
+          in: query
+          required: false
+          type: integer
+          default: 3
+          x-ms-summary: Number of cars
+          description: Number of cars to return, 1 to 3. Defaults to 3.
+      responses:
+        '200':
+          description: Matching cars, at most 3.
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/Car'
+        '400':
+          description: Invalid parameter.
+          schema:
+            $ref: '#/definitions/Error'
+  /cars/{id}:
+    get:
+      operationId: GetCar
+      summary: Get a car
+      description: Returns one car from the leasing catalogue by its id.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          type: string
+          x-ms-summary: Car id
+          description: Id of the car, for example AL-1001.
+      responses:
+        '200':
+          description: The car.
+          schema:
+            $ref: '#/definitions/Car'
+        '404':
+          description: No car with this id.
+          schema:
+            $ref: '#/definitions/Error'
+definitions:
+  Car:
+    type: object
+    properties:
+      id:
+        type: string
+        x-ms-summary: Car id
+        description: Catalogue id of the car.
+      make:
+        type: string
+        x-ms-summary: Make
+        description: Manufacturer.
+      model:
+        type: string
+        x-ms-summary: Model
+        description: Model name.
+      bodyType:
+        type: string
+        x-ms-summary: Body type
+        description: Estate, SUV, Hatchback or Sedan.
+      fuelType:
+        type: string
+        x-ms-summary: Fuel type
+        description: Electric or Hybrid.
+      priceEur:
+        type: number
+        x-ms-summary: Price (EUR)
+        description: Price in EUR including VAT.
+      seats:
+        type: integer
+        x-ms-summary: Seats
+        description: Number of seats.
+      rangeKm:
+        type: integer
+        x-ms-summary: Range (km)
+        description: Total driving range in km.
+      bootLitres:
+        type: integer
+        x-ms-summary: Boot (litres)
+        description: Boot volume in litres.
+      deliveryWeeks:
+        type: integer
+        x-ms-summary: Delivery (weeks)
+        description: Expected delivery time in weeks.
+  Error:
+    type: object
+    properties:
+      error:
+        type: string
+        description: What went wrong.
