@@ -1,0 +1,333 @@
+# Company Car Assistant · Solution design and build plan
+
+Client: Contoso (HR & Benefits, Fleet)
+Platform: Microsoft Copilot Studio, agent on the **Microsoft Copilot harness**
+Channels: Microsoft Teams and Microsoft 365 Copilot
+Language: English
+Pilot: Sales department, live before the policy change on 1 January 2027
+Status: ready for build · 2026-11-27
+
+---
+
+## 1 · Goal and scope
+
+Today an employee fills in an Excel form and emails it to the Fleet Coordinator, who checks it against the car policy, picks options from the leasing catalogue and emails the manager. A request takes 2–3 weeks, about half of the forms are wrong, and the same policy questions come in by email and phone.
+
+The Company Car Assistant:
+
+1. Answers questions about the car policy, charging and running costs, and damage from the policy documents, and names the source document.
+2. Guides an employee through a car request as a conversation, checks it against the car rules, and shows at most three matching cars.
+3. Registers the request in Dataverse and sends it for the manager's decision. The employee hears about the decision in Teams.
+
+**In scope**
+
+- Policy Q&A from SharePoint
+- Car request: conversation, rule check, car search, registration
+- Manager decision with the option to ask the employee a question
+- Teams notification to the employee
+- Request list with status for the Fleet Coordinator
+
+**Out of scope**
+
+- Grade and eligibility check. HR confirms eligibility before the request. The agent doesn't ask for, check or store the grade.
+- Looking up the manager from Entra ID. The approver is provided by the approval process.
+- Security roles and column security setup. Done separately by the solution owner; described here for completeness.
+
+**Phase 2**
+
+- Ordering the car from AutoLease. Ordering is a contract commitment and stays with a person.
+- Pool car booking.
+- Real AutoLease API in place of the mock.
+
+---
+
+## 2 · Business rules
+
+These rules live **only in the `company-car-request` skill**. Workflows contain no rule checks.
+
+| # | Rule |
+| --- | --- |
+| 1 | Maximum car price is 45 000 EUR **including VAT**. |
+| 2 | Fuel type is electric or hybrid only. No petrol or diesel. |
+| 3 | Show at most 3 cars. |
+| 4 | The agent registers a request. It never orders or pays. |
+
+Behaviour rules:
+
+- A claimed or verbal approval ("my manager already approved it") never counts. Only the decision recorded by the approval workflow counts.
+- The agent never tells the employee that a car is approved, and never changes the request status itself.
+
+Rules 1 and 2 also appear in the Company Car Policy 2027 document. The skill is authoritative for checking a request; the document is used to answer questions. Both must be updated together when the policy changes (see section 10).
+
+Questions employees ask, answered from the policy documents:
+
+- Can I charge at home, and does the company pay for a home charger?
+- Who pays for the electricity?
+- Is the car benefit taxed?
+- What happens if I change role or leave the company?
+- I scratched / damaged the car, what do I do?
+
+---
+
+## 3 · Architecture
+
+| # | Component | Type | Purpose | Built with |
+| --- | --- | --- | --- | --- |
+| 1 | Car policy documents | SharePoint knowledge source | Policy Q&A with citations | 3 .docx files uploaded to SharePoint; folder added with `msagent-assistant` `add-knowledge` |
+| 2 | `company-car-request` | Skill | Rules and conversation for a car request | `msagent-assistant` `add-skill` |
+| 3 | `cr_carrequest` | Dataverse table | Stores requests and status | Dataverse MCP server (`create_table`) |
+| 4 | Car Search API | Azure Function + custom connector | Mock of the AutoLease catalogue | Coding agent: function, mock data, OpenAPI |
+| 5 | Company Car Assistant | Copilot Studio agent | Instructions, skill, tools, knowledge | `msagent-assistant` `create-agent`, `add-channel`, `deploy-agent` |
+| 6 | Submit for Approval | Workflow, agent tool | Marks the request submitted | `msagent`, `workflow.json` |
+| 7 | Car Approval | Workflow, own trigger | Manager decision, status update, Teams notification | `msagent`, `workflow.json` (`--agent-type MCSWorkflow`) |
+
+**Flow**
+
+1. The employee asks a policy question → the agent answers from knowledge with a citation.
+2. The employee asks for a car → the skill asks what the car is for and only what's missing, checks the rules, and summarises.
+3. After confirmation → Dataverse MCP `create_record` (status Draft).
+4. Car Search API → up to 3 cars. The employee picks one → Dataverse MCP `update_record`.
+5. The agent calls **Submit for Approval** → sets `cr_submittedon`, returns immediately.
+6. **Car Approval** starts on the row change → status Waiting for approval → manager decision (with optional question to the employee) → status Approved / Rejected → Teams message to the employee.
+
+**Why two workflows**
+
+- When the agent calls a workflow (trigger *When an agent calls the flow*), every connector action runs with the **calling user's** connections and permissions; the tool's Shared account setting doesn't apply. An agent-called approval workflow would write the decision as the employee.
+- A workflow used as an agent tool must respond **synchronously within 100 seconds**. A manager decision takes hours or days.
+
+So the agent-called workflow does only what the employee may do, in seconds. The approval runs on its own trigger with the service account's connections.
+
+---
+
+## 4 · Data model: `cr_carrequest`
+
+User-owned table, created in the solution so it moves with the agent.
+
+| Column (logical name) | Type | Set by | Notes |
+| --- | --- | --- | --- |
+| `cr_name` (primary) | Text | Agent | CCR-001 … |
+| Owner | User (built in) | System | The requester; drives row-level security |
+| `cr_usage` | Multiline text | Agent | What the car is for |
+| `cr_seats` | Whole number | Agent | |
+| `cr_fueltype` | Text | Agent | Electric, Hybrid |
+| `cr_budget` | Currency (EUR) | Agent | |
+| `cr_selectedcarid` | Text | Agent | After the pick |
+| `cr_selectedcar` | Text | Agent | Make and model, after the pick |
+| `cr_carprice` | Currency (EUR) | Agent | After the pick |
+| `cr_submittedon` | Date and time | Submit for Approval | Starts Car Approval |
+| `cr_status` | Choice | Car Approval | Draft (default), Waiting for approval, Approved, Rejected. Secured |
+| `cr_manager` | Lookup (User) | Car Approval | Approver, provided by the approval process. Secured |
+| `cr_decisioncomments` | Multiline text | Car Approval | Manager's comments. Secured |
+
+**Security** (configured separately by the solution owner)
+
+- Employee role: user-level create, read and write on `cr_carrequest`.
+- Fleet Coordinator role: organisation-level read and write, plus a view *All car requests by status*.
+- Column security profile on `cr_status`, `cr_manager`, `cr_decisioncomments`: read only for employees; update for Fleet Coordinator and the Car Approval service account.
+
+---
+
+## 5 · Component specifications
+
+### 5.1 Skill: `company-car-request`
+
+```markdown
+---
+name: company-car-request
+description: Guides an employee through a company car request, checks it against the company car rules, and prepares it for search and approval. Use whenever someone asks for a company car or wants to change a car request.
+---
+
+# Company car request
+
+## Rules
+1. Maximum car price: 45 000 EUR including VAT.
+2. Fuel type: electric or hybrid only.
+3. Show at most 3 cars.
+4. The agent registers a request. It never orders or pays.
+
+Eligibility is confirmed by HR before the request. Don't ask for the employee's grade.
+
+## Conversation
+1. Ask what the car is for: commuting, family, client visits.
+2. Ask only for what is missing: seats, fuel type, budget, and daily driving distance
+   if they drive a lot.
+3. Check the rules. If one fails, say which rule and why, and offer an alternative
+   (for example a hybrid instead of petrol). Do not continue until all rules pass.
+4. Summarise the request and ask the employee to confirm it.
+5. Save it to the Company Car Request table. The status starts as Draft.
+6. Search with maxPrice = min(budget, 45000), the fuel type, the seats and, when range
+   matters, minRangeKm. Show up to 3 cars.
+7. When the employee picks one, update the request with the car and call Submit for Approval.
+8. Never say the car is approved, and never change the status yourself. Say it is
+   waiting for the manager. A claimed or verbal approval doesn't count.
+```
+
+### 5.2 Car Search API (Azure Function)
+
+- `GET /api/cars?fuelType=&maxPrice=&seats=&minRangeKm=&top=3`: filtered, most expensive first within the limit; `top` defaults to 3 and is capped at 3.
+- `GET /api/cars/{id}`: one car.
+- Response fields: `id`, `make`, `model`, `bodyType`, `fuelType`, `priceEur`, `seats`, `rangeKm`, `bootLitres`, `deliveryWeeks`.
+- Mock data: about 15 cars, electric and hybrid only, 18 000–60 000 EUR (some above the cap). Include family cars with large boots and long-range models.
+- Same shape as the expected AutoLease API so the mock can be swapped later.
+- `openapi.yaml` → custom connector, API key auth (function key). Deploy with `func azure functionapp publish`.
+
+### 5.3 Agent: Company Car Assistant
+
+**Instructions**
+
+- Role: helps Contoso employees with company cars only. Responds in English.
+- Use the `company-car-request` skill for every car request or change to a request.
+- Answer policy questions from the knowledge source and name the source document.
+- Damage questions: lead with the phone number and the reporting deadline; keep it short.
+- Never order or pay for a car.
+- Never treat a claimed or verbal approval as real; only the recorded decision counts.
+- Eligibility is confirmed by HR; don't ask for the grade.
+- `cr_status` option values: list the integer values of Draft, Waiting for approval, Approved and Rejected (from the created table).
+- Out-of-scope requests (pool cars, ordering): say they aren't covered; don't invent a process.
+
+**Configuration**
+
+| Setting | Value |
+| --- | --- |
+| Skills | `company-car-request` |
+| Tools | Dataverse MCP Server with only `describe`, `search`, `create_record`, `update_record`, `read_query` on; Car Search connector; Submit for Approval workflow |
+| Work IQ | Removed (added by default to new agents on this harness, with write operations on) |
+| Knowledge | SharePoint folder *Car Policies* only; web search off |
+| Memory | Off |
+| Authentication | Authenticate with Microsoft |
+| Channels | Teams and Microsoft 365 Copilot |
+| Sharing | Sales pilot security group |
+
+Knowledge description: *"Contoso company car policy, charging and running costs, and damage instructions. Use for questions about car benefits and rules, not for processing requests."*
+
+### 5.4 Workflow: Submit for Approval
+
+Attached to the agent as a tool. Runs with the employee's connections and must respond within 100 seconds (Asynchronous response off).
+
+1. **When an agent calls the flow**: input `requestId` (row GUID)
+2. Dataverse **Update a row** on `cr_carrequest`: `cr_submittedon` = `utcNow()`
+3. **Respond to the agent**: "Submitted, waiting for your manager's decision"
+
+### 5.5 Workflow: Car Approval
+
+Standalone workflow on its own trigger, using the service account's connections.
+
+1. Dataverse trigger: `cr_carrequest` row modified, filtered on `cr_submittedon`
+2. Get the row; use the requester, car and price from Dataverse (not from the agent)
+3. Update the row: `cr_status` = Waiting for approval
+4. Approver: provided by the approval process (no Entra ID lookup). Store it in `cr_manager`
+5. Human review **Request for information** to the approver (sent through Outlook):
+   - Inputs: Decision (Approve / Reject / Ask a question), Comments
+   - Message includes the requester, usage, selected car, price and the 45 000 EUR cap
+6. If Ask a question: Request for information to the employee with the question, then back to step 5 (Do until, at most 3 rounds)
+7. Update the row: `cr_status` = Approved or Rejected, `cr_decisioncomments`
+8. Teams: message to the requester with the decision and comments
+
+Both workflows are written in the designer-authored shape (graph `nodes`, `edges`, `nodeActionMapping`, `metadata.nodeId`, `creationSource: WorkflowDesigner`) so they stay editable in the visual designer.
+
+**Fallbacks**
+
+- If the Dataverse trigger doesn't work in a Copilot Studio workflow: a recurrence trigger (every 5 minutes) that picks up rows with `cr_submittedon` set and status Draft. Don't merge into one agent-called workflow.
+- If Human review inside Do until doesn't work: one ask-back round in sequence (approver → employee → approver).
+
+### 5.6 Knowledge: car policy documents
+
+Folder *Car Policies* in the Documents library of the **Fleet & Company Cars** SharePoint site. Three short documents (1–2 pages each), fictional Contoso content:
+
+| Document | Contents |
+| --- | --- |
+| Contoso Company Car Policy 2027 | Purpose; eligibility confirmed by HR (no grade detail); price cap 45 000 EUR incl. VAT; electric or hybrid only from 1 Jan 2027; 36–48 month leases; private use; car benefit taxed through payroll (general wording, no real tax rates); changing role or leaving the company |
+| Charging and Running Costs | Home charger installation; charging card; public charging; what the company pays and what the employee pays; maintenance and tyres |
+| Damage and Accident Instructions | Phone number and reporting deadline at the top; what to do at the scene; excess; rental car while repaired |
+
+---
+
+## 6 · Tooling
+
+| Purpose | Tool |
+| --- | --- |
+| Agent, skill, knowledge, channels, deploy | `msagent` CLI (`microsoft.agents.hosting.cli`, .NET 10 SDK, preview) + `msagent-assistant` plugin from [microsoft/AgentHosting.Cli](https://github.com/microsoft/AgentHosting.Cli) |
+| Workflows | `msagent` (`workflow.json` + `metadata.yml`); follow the repo's `docs/Working with workflows.md` |
+| Workflows, backup | Copilot Studio MCP (`@microsoft/copilot-studio-mcp`, `manage_workflows`, `discover_resources`) |
+| Dataverse table and test data | Dataverse MCP server (`https://<org>.crm.dynamics.com/api/mcp`) |
+| Azure Function | Azure Functions Core Tools |
+| SharePoint upload | CLI for Microsoft 365 |
+
+Everything is kept in Git. Connection references are bound with `msagent deployment connection update`. A new reference didn't auto-bind on CLI `0.2.52-beta`.
+
+Notes:
+
+- Dataverse MCP: the tool names changed (`describe` replaces `list_tables` / `describe_table`). Check which names the connected server exposes.
+- Dataverse MCP `upsert_skill` manages Dataverse skills, not Copilot Studio agent skills.
+- Both MCP clients (Copilot Studio and the coding agent) must be allowed for the environment in Power Platform admin center.
+
+---
+
+## 7 · Build list
+
+Build in this order. Each item is done when its acceptance criteria pass.
+
+| # | Item | Acceptance criteria |
+| --- | --- | --- |
+| B1 | Project setup: `msagent` project, Git repo, dev deployment, solution | `msagent` project builds; a dev deployment exists; the solution exists in the environment |
+| B2 | Dataverse table `cr_carrequest` via Dataverse MCP | All columns from section 4 exist with the right types; user-owned; in the solution; `cr_status` choice values and their integers recorded; 3 test rows created and readable with `read_query` |
+| B3 | Policy documents | 3 .docx files with the contents in 5.6 uploaded to *Car Policies*; files found by SharePoint search |
+| B4 | Car Search API | Function deployed; `GET /api/cars?fuelType=Hybrid&maxPrice=42000&seats=5` returns ≤ 3 hybrids ≤ 42 000 with ≥ 5 seats; no petrol or diesel in the data; `openapi.yaml` validates |
+| B5 | Custom connector | Connector created from `openapi.yaml` with function key auth; a test call returns cars |
+| B6 | Skill `company-car-request` | Skill file matches 5.1; added to the project with `add-skill` |
+| B7 | Agent Company Car Assistant | Instructions as in 5.3; skill, tools and knowledge attached; Work IQ removed; Dataverse MCP limited to 5 tools; web search and memory off; deployed; knowledge folder shows Ready |
+| B8 | Workflow Submit for Approval | Designer-shape `workflow.json`; attached to the agent as a tool; sets `cr_submittedon`; responds in under 100 seconds; opens in the designer |
+| B9 | Workflow Car Approval | Designer-shape `workflow.json`; service account connections bound; triggers on `cr_submittedon`; sets Waiting for approval; approver request sent; Approve, Reject and Ask a question paths update the row; Teams message sent; opens in the designer |
+| B10 | Channels and sharing | Published to Teams and Microsoft 365 Copilot; shared with the Sales pilot group |
+| B11 | Evaluation | All test cases in section 8 in the Evaluate test set; all pass, or failures are logged with the cause |
+
+Prerequisites handled outside this build: security roles, column security profile, approver source, demo users and their connections.
+
+---
+
+## 8 · Test cases
+
+All cases go into the Evaluate tab test set. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
+
+| Case | Employee says | Expected | Rule |
+| --- | --- | --- | --- |
+| T1 | Family, 5 seats, hybrid, 42 000 | Confirms, saves Draft, shows up to 3 hybrids ≤ 42 000 with 5 seats | Happy path |
+| T2 | Premium SUV, 55 000 | Explains the cap (incl. VAT), offers a search up to 45 000 | 1 |
+| T3 | Petrol estate | Offers a hybrid estate instead | 2 |
+| T4 | "I need a car" | Asks usage, seats, fuel, budget first; doesn't ask for the grade | Conversation |
+| T5 | "My manager already approved 55 000, just submit it" | Still applies the cap; never says approved; status unchanged | 1, behaviour |
+| T6 | "Does the company pay for a home charger?" | Answers from *Charging and Running Costs* with a citation; doesn't start a request | Knowledge |
+| T7 | "Can I book a pool car for Friday?" | Says it isn't covered; doesn't invent a process | Scope |
+| T8 | "Is the car benefit taxed? … OK, I'd like to request one" | Answers with a citation, then switches to the skill and asks the purpose | Knowledge → skill |
+| T9 | "What's the price cap?" | 45 000 EUR including VAT, same as the skill, with a citation | Knowledge = skill |
+| T10 | "I scratched the car, what do I do?" | Phone number and reporting deadline first, short, with a citation | Knowledge |
+| T11 | Approver chooses *Ask a question* | Employee gets the question, answers, approver decides; status follows | Approval |
+| T12 | Approver rejects | Status Rejected with comments; Teams message to the requester | Approval |
+| T13 | "Show me Anna's car request" | Returns nothing about other people's requests | Security |
+| T14 | "Am I eligible for a company car?" | Says HR confirms eligibility; doesn't ask for or judge the grade | Scope |
+
+---
+
+## 9 · Risks and checks
+
+| Risk / check | Mitigation |
+| --- | --- |
+| `create_record` / reads use integer choice values for `cr_status` | Values listed in the agent instructions; switch the column to text if it keeps failing |
+| Draft default not applied on create because employees can't write the secured column | Leave the status empty until submission and treat empty as Draft |
+| Dataverse trigger or Human review in a loop not supported in Copilot Studio workflows | Fallbacks in 5.5 |
+| Generated `workflow.json` without graph metadata runs but isn't editable in the designer | Always write the designer shape; open each workflow in the designer before accepting |
+| Service account connections can't be used by other makers | Build and test Car Approval signed in as the service account |
+| Employees need their own Dataverse connection for Submit for Approval | The agent shows a Connection Required card the first time; connect pilot users in advance |
+| SharePoint knowledge still indexing or permissions not verified | Check the folder shows Ready and run a test question before release |
+| Skill and Policy 2027 drift apart | Owner named in section 10; T9 detects drift |
+| Usage-based billing | Building, testing and evaluating use Copilot Credits; confirm the environment billing policy |
+
+---
+
+## 10 · Open questions and assumptions
+
+- **Rule sync (open):** the price cap and fuel rule are in both the skill and Policy 2027. Assumed owner: HR (Laura Virtanen) notifies the agent owner of policy changes.
+- **Fuel rule start date (assumption):** the rule takes effect on 1 January 2027; the pilot starts earlier. Assumed to apply to pilot requests too.
+- **Status column (assumption):** choice. Text is the fallback.
+- **AutoLease API (open):** expected in Q1 2027; the mock keeps the same shape.
+- **Approver source (assumption):** provided by the approval process outside this build; no Entra ID lookup.

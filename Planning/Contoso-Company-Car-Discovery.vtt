@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:04.000 --> 00:00:20.154
+<v Mikko Koskinen>Thanks for making time, both of you. The goal today is simple: I want to understand how company car requests work today, and what you'd like an agent to take off your plate. Laura, could you start with how it works now?</v>
+
+00:00:21.354 --> 00:00:45.585
+<v Laura Virtanen>Sure. Honestly, it's a bit of a mess. An employee who's entitled to a car downloads an Excel form from the intranet, fills it in and emails it to Jussi. Jussi checks it against the car policy, looks through the leasing company's catalogue, sends a few options back, and then it goes to the manager by email. It takes two to three weeks.</v>
+
+00:00:46.785 --> 00:00:57.169
+<v Jussi Mäkelä>And half the forms are wrong. Wrong grade, wrong budget, or they've picked a car that isn't allowed. I spend most of my week sending forms back.</v>
+
+00:00:58.369 --> 00:01:01.062
+<v Mikko Koskinen>How many requests are we talking about?</v>
+
+00:01:02.262 --> 00:01:09.185
+<v Jussi Mäkelä>Around 120 a year. Leases run three to four years, so it's steady, with peaks after the summer.</v>
+
+00:01:10.385 --> 00:01:29.231
+<v Jussi Mäkelä>And the forms are only half of it. The other half is questions. Can I charge at home, who pays for the electricity, how much car benefit tax will I pay, what happens if I change roles. And when someone scratches a car, they call me in a panic.</v>
+
+00:01:30.431 --> 00:01:32.738
+<v Mikko Koskinen>Are the answers written down somewhere?</v>
+
+00:01:33.938 --> 00:01:46.246
+<v Laura Virtanen>Yes, in SharePoint. The Fleet and Company Cars site has a Car Policies folder with three documents: the Company Car Policy 2027, Charging and Running Costs, and the Damage and Accident Instructions.</v>
+
+00:01:47.446 --> 00:01:49.446
+<v Mikko Koskinen>Are they up to date?</v>
+
+00:01:50.646 --> 00:01:57.954
+<v Laura Virtanen>The 2027 policy is new, it's the version that applies from January. The other two were updated this autumn.</v>
+
+00:01:59.154 --> 00:02:10.692
+<v Mikko Koskinen>Then answering from those documents could be the first thing the agent does, before anyone even starts a request. And it should always say which document the answer comes from.</v>
+
+00:02:11.892 --> 00:02:20.738
+<v Jussi Mäkelä>That would cut my inbox in half. Especially damage. People need the phone number and the reporting deadline fast, not a long read.</v>
+
+00:02:21.938 --> 00:02:26.554
+<v Mikko Koskinen>When you say a car isn't allowed, what are the actual rules?</v>
+
+00:02:27.754 --> 00:02:39.677
+<v Laura Virtanen>The policy is short, actually. Grades B, C and D are entitled to a company car. Grade A, that's trainees and junior roles, isn't. And the price cap is 45,000 euros.</v>
+
+00:02:40.877 --> 00:02:43.185
+<v Mikko Koskinen>Is that with or without VAT?</v>
+
+00:02:44.385 --> 00:02:47.846
+<v Jussi Mäkelä>Including VAT. People get that wrong all the time.</v>
+
+00:02:49.046 --> 00:02:59.431
+<v Laura Virtanen>And from the first of January we go electric or hybrid only. No more petrol or diesel. That's a board decision, it's part of our sustainability targets.</v>
+
+00:03:00.631 --> 00:03:04.092
+<v Mikko Koskinen>Are those rules in the policy document as well?</v>
+
+00:03:05.292 --> 00:03:10.677
+<v Laura Virtanen>Yes, eligibility and the price cap are both in the Company Car Policy 2027.</v>
+
+00:03:11.877 --> 00:03:23.031
+<v Mikko Koskinen>Then the agent explains them from the document and enforces them when someone makes a request. We just need to keep the two in sync when the policy changes.</v>
+
+00:03:24.231 --> 00:03:29.615
+<v Mikko Koskinen>OK. Jussi, when you send options to an employee, how many do you send?</v>
+
+00:03:30.815 --> 00:03:38.123
+<v Jussi Mäkelä>Three at most. If I send the whole catalogue, they spend a week browsing and then ask me anyway.</v>
+
+00:03:39.323 --> 00:03:56.246
+<v Laura Virtanen>And the three have to fit what they actually need. Someone with three kids needs space and a big boot. A sales rep driving to clients every day needs range. So the first question should really be: what do you need the car for?</v>
+
+00:03:57.446 --> 00:04:07.062
+<v Mikko Koskinen>So more of a conversation than a form. Ask what the car is for, ask only what's missing, check the rules, and only then search.</v>
+
+00:04:08.262 --> 00:04:12.108
+<v Laura Virtanen>Exactly. Like talking to Jussi, but without waiting for Jussi.</v>
+
+00:04:13.308 --> 00:04:15.308
+<v Jussi Mäkelä>Thanks, Laura.</v>
+
+00:04:16.508 --> 00:04:19.200
+<v Mikko Koskinen>Where does the catalogue come from today?</v>
+
+00:04:20.400 --> 00:04:29.246
+<v Jussi Mäkelä>From AutoLease, our leasing partner. They have an API, but we don't have access yet. The contract is still being negotiated, maybe Q1.</v>
+
+00:04:30.446 --> 00:04:38.523
+<v Mikko Koskinen>Then we start with a mock catalogue that has the same shape, and swap in the real API when it's available.</v>
+
+00:04:39.723 --> 00:04:42.800
+<v Mikko Koskinen>Let's talk about approval. Who approves, and how?</v>
+
+00:04:44.000 --> 00:04:54.385
+<v Laura Virtanen>The line manager. And sometimes they want to ask something back, like, do you really need the SUV? Then it goes back and forth by email forever.</v>
+
+00:04:55.585 --> 00:04:59.046
+<v Mikko Koskinen>And how does the employee hear about the decision?</v>
+
+00:05:00.246 --> 00:05:05.631
+<v Laura Virtanen>An email from Jussi, eventually. Teams would be much better. Everyone lives in Teams.</v>
+
+00:05:06.831 --> 00:05:12.600
+<v Laura Virtanen>Could the agent just order the car from AutoLease as well? That would be amazing.</v>
+
+00:05:13.800 --> 00:05:23.415
+<v Mikko Koskinen>It's possible later, but I'd keep the first version to registering the request. Ordering is a contract commitment, so a person should still do that.</v>
+
+00:05:24.615 --> 00:05:28.077
+<v Jussi Mäkelä>I'd prefer that too. I check every order anyway.</v>
+
+00:05:29.277 --> 00:05:31.277
+<v Mikko Koskinen>Where are requests stored today?</v>
+
+00:05:32.477 --> 00:05:41.708
+<v Jussi Mäkelä>In an Excel file on my laptop. I'd love one proper list where I can see the status: draft, waiting for approval, approved, rejected.</v>
+
+00:05:42.908 --> 00:05:49.446
+<v Laura Virtanen>But employees mustn't see each other's requests. The grade is basically the salary band, so that's sensitive.</v>
+
+00:05:50.646 --> 00:05:56.031
+<v Mikko Koskinen>Understood. Each employee sees only their own requests, and Jussi sees all of them.</v>
+
+00:05:57.231 --> 00:06:08.385
+<v Laura Virtanen>One more thing. We have managers who say, I already approved it in the corridor, just push it through. That can't happen anymore. The approval has to be recorded.</v>
+
+00:06:09.585 --> 00:06:17.277
+<v Mikko Koskinen>So even if someone says it's approved, the agent never treats it as approved. Only the recorded manager decision counts.</v>
+
+00:06:18.477 --> 00:06:20.477
+<v Laura Virtanen>Right.</v>
+
+00:06:21.677 --> 00:06:25.138
+<v Mikko Koskinen>How would the agent know who someone's manager is?</v>
+
+00:06:26.338 --> 00:06:32.492
+<v Laura Virtanen>It's in our HR system. And I think it's in Teams too, in the org chart.</v>
+
+00:06:33.692 --> 00:06:38.308
+<v Mikko Koskinen>Then it's probably the manager field in Entra ID. I'll check that.</v>
+
+00:06:39.508 --> 00:06:45.662
+<v Jussi Mäkelä>While we're at it, pool cars are another pain. Booking a pool car for a day.</v>
+
+00:06:46.862 --> 00:06:53.015
+<v Mikko Koskinen>Good one, but let's park it for phase two and get the request flow right first.</v>
+
+00:06:54.215 --> 00:06:56.215
+<v Mikko Koskinen>Language?</v>
+
+00:06:57.415 --> 00:06:59.723
+<v Laura Virtanen>English is fine for the pilot.</v>
+
+00:07:00.923 --> 00:07:02.923
+<v Mikko Koskinen>And timeline?</v>
+
+00:07:04.123 --> 00:07:10.662
+<v Laura Virtanen>We'd like to pilot with the sales department before the policy change on the first of January.</v>
+
+00:07:11.862 --> 00:07:20.323
+<v Mikko Koskinen>Great. I'll write this up as a solution design with a short technical plan, and send it to you both by Friday.</v>
