@@ -29,6 +29,8 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - Policy questions need no skill, only the instructions and one knowledge source: the SharePoint *Car Policies* library. It was added as YAML with `add-knowledge`. Test sets are built from the CLI as soon as a feature can be tested, starting with T6, T7, T10 and T14. See [2026-11-27 SharePoint knowledge and first evaluations](2026-11-27-sharepoint-knowledge.md).
 - The car rules and request conversation are one skill, `company-car-request`, written as a real `SKILL.md` and imported with the `add-skill` helper, which generates the Copilot Studio companion file. Its rule checks and conversation are tested before any tools exist, with expected answers that stop before saving or searching. See [2026-11-28 Car request skill](2026-11-28-car-request-skill.md).
 
+- The Car Search custom connector was created with `pac connector create`, and its two operations were attached as `ConnectorTool` YAML bound with `msagent deployment connection add`, without adding them in the portal. The one manual step was creating the connection in the Power Platform connector settings. With that connection's details URL, the coding agent added the tools, and the agent didn't need any manual change. The tools run on the maker's connection, so only the maker holds the function key. See [2026-11-28 Car Search connector and tools](2026-11-28-car-search-connector.md).
+
 ## Sessions
 
 - [2026-11-27 · Planning](2026-11-27-planning.md)
@@ -37,3 +39,4 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - [2026-11-27 · Agent base and first instructions](2026-11-27-agent-base.md)
 - [2026-11-27 · SharePoint knowledge and first evaluations](2026-11-27-sharepoint-knowledge.md)
 - [2026-11-28 · Car request skill and its first test set](2026-11-28-car-request-skill.md)
+- [2026-11-28 · Car Search connector and tools](2026-11-28-car-search-connector.md)

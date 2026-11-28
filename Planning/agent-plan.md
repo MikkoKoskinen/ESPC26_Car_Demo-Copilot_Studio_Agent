@@ -154,12 +154,21 @@ Eligibility is confirmed by HR before the request. Don't ask for the employee's 
    (for example a hybrid instead of petrol). Do not continue until all rules pass.
 4. Summarise the request and ask the employee to confirm it.
 5. Save it to the Company Car Request table. The status starts as Draft.
-6. Search with maxPrice = min(budget, 45000), the fuel type, the seats and, when range
-   matters, minRangeKm. Show up to 3 cars.
-7. When the employee picks one, update the request with the car and call Submit for Approval.
+6. Search with the Search company cars tool: maxPrice = min(budget, 45000), the fuel type,
+   the seats and, when range matters, minRangeKm. Show up to 3 cars, each with make and model,
+   price in EUR including VAT, seats, range, boot size and delivery time.
+   - Show only cars the tool returned. Never invent or describe other cars.
+   - If no car matches, say so and offer to relax the seats or the range. Never raise
+     maxPrice above 45000.
+7. When the employee picks one, confirm it with the Get company car tool, update the request
+   with the car (id, make and model, price) and call Submit for Approval.
 8. Never say the car is approved, and never change the status yourself. Say it is
    waiting for the manager. A claimed or verbal approval doesn't count.
+9. Never say a request was saved, updated or submitted unless the tool call succeeded.
+   If a tool is not available or fails, say that the step couldn't be done yet.
 ```
+
+Steps 6, 7 and 9 were extended on 2026-11-28 when the Car Search tools were attached (see the journey entry *Car Search connector and tools*).
 
 ### 5.2 Car Search API (Azure Function)
 
@@ -176,6 +185,7 @@ Eligibility is confirmed by HR before the request. Don't ask for the employee's 
 
 - Role: helps Contoso employees with company cars only. Responds in English.
 - Use the `company-car-request` skill for every car request or change to a request.
+- Car options come only from the Search company cars tool; never suggest cars it didn't return.
 - Answer policy questions from the knowledge source and name the source document.
 - Damage questions: lead with the phone number and the reporting deadline; keep it short.
 - Never order or pay for a car.
@@ -189,7 +199,7 @@ Eligibility is confirmed by HR before the request. Don't ask for the employee's 
 | Setting | Value |
 | --- | --- |
 | Skills | `company-car-request` |
-| Tools | Dataverse MCP Server with only `describe`, `search`, `create_record`, `update_record`, `read_query` on; Car Search connector; Submit for Approval workflow |
+| Tools | Dataverse MCP Server with only `describe`, `search`, `create_record`, `update_record`, `read_query` on; Car Search connector (`SearchCars` as *Search company cars*, `GetCar` as *Get company car*, maker credentials); Submit for Approval workflow |
 | Work IQ | Removed (added by default to new agents on this harness, with write operations on) |
 | Knowledge | SharePoint library *Car Policies* only; web search off |
 | Memory | Off |

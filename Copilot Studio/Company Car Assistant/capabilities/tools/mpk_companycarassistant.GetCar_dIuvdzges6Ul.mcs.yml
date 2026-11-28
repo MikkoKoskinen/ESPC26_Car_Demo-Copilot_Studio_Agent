@@ -1,0 +1,8 @@
+mcs.metadata:
+  componentName: Get company car
+  description: Returns one car from the Contoso leasing catalogue by its catalogue id (for example AL-1001). Use to confirm the make, model and price of the car the employee picked before saving it to the request.
+kind: ConnectorTool
+authMode: Maker
+connectionReference: mpk_companycarassistant.shared_new-5fcontoso-20car-20search-5f60ccb66ca72c7430.11c6e4f687674248859db6b0785ecf2b
+connectorId: /providers/Microsoft.PowerApps/apis/shared_new-5fcontoso-20car-20search-5f60ccb66ca72c7430
+operationId: GetCar

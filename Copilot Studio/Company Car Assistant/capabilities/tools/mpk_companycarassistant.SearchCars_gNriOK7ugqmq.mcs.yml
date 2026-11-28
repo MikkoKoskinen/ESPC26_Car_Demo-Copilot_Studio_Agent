@@ -1,0 +1,8 @@
+mcs.metadata:
+  componentName: Search company cars
+  description: Searches the Contoso leasing catalogue for electric and hybrid company cars by fuel type, maximum price in EUR including VAT, minimum seats and minimum range. Returns at most 3 cars, most expensive first. Use only after the employee has confirmed a car request that passes the car rules, with maxPrice = min(budget, 45000).
+kind: ConnectorTool
+authMode: Maker
+connectionReference: mpk_companycarassistant.shared_new-5fcontoso-20car-20search-5f60ccb66ca72c7430.11c6e4f687674248859db6b0785ecf2b
+connectorId: /providers/Microsoft.PowerApps/apis/shared_new-5fcontoso-20car-20search-5f60ccb66ca72c7430
+operationId: SearchCars

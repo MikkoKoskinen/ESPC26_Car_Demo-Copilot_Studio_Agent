@@ -1,0 +1,15 @@
+﻿{
+  "api_key": {
+    "type": "securestring",
+    "uiDefinition": {
+      "displayName": "Function key",
+      "description": "The function key of the Car Search API (x-functions-key)",
+      "tooltip": "Provide the function key",
+      "constraints": {
+        "tabIndex": 2,
+        "clearText": false,
+        "required": "true"
+      }
+    }
+  }
+}

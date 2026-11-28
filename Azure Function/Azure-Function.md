@@ -14,6 +14,7 @@ You need:
 | --- | --- |
 | `car-search-api.zip` | Deployment package: `function_app.py`, `host.json`, `requirements.txt` |
 | `openapi.yaml` | Swagger 2.0 definition for the custom connector. Template: the host is a placeholder |
+| `apiProperties.json` | Connector properties for the `pac` CLI route (step 6b): the function key as a secure connection parameter |
 | `src/` | Source of the zip, for reading or changing the code (`local.settings.json` is for local runs only) |
 
 ## What the API does
@@ -122,9 +123,28 @@ Rules if you change the file further:
 
 The key is a secret. Don't commit it to Git or put it in documents.
 
+## 6b · Or create the connector with the Power Platform CLI
+
+Instead of step 6's import wizard, you can create the connector from a terminal with the [Power Platform CLI](https://aka.ms/PowerPlatformCLI). `pac connector create` reads JSON, not YAML, so convert the edited `openapi.yaml` first.
+
+1. Sign in to the agent's environment: `pac auth create --environment <environment-url>`. Find the solution's unique name with `pac solution list`.
+2. Convert the file (Python with PyYAML):
+   ```bash
+   python -c "import yaml, json; json.dump(yaml.safe_load(open('openapi.yaml')), open('apiDefinition.swagger.json', 'w'), indent=2)"
+   ```
+3. Create the connector in the solution, using `apiProperties.json` from this folder:
+   ```bash
+   pac connector create --api-definition-file apiDefinition.swagger.json --api-properties-file apiProperties.json --solution-unique-name <solution-unique-name>
+   ```
+4. Check it with `pac connector list`. Then do steps 5–6 of section 6 (new connection with the key, test `SearchCars`).
+
+The connector's internal name gets the `new_` prefix rather than your solution publisher's prefix. It works the same.
+
 ## 7 · Add it to the agent
 
-In Copilot Studio, open the agent and select **Tools → Add a tool**. Find the **Contoso Car Search** connector and add `SearchCars` (and `GetCar` if you want it). The agent's `company-car-request` skill calls it with `maxPrice = min(budget, 45000)`.
+In Copilot Studio, open the agent and select **Tools → Add a tool**. Find the **Contoso Car Search** connector and add `SearchCars` and `GetCar`. Under the tool's authentication, use the maker's credentials, so employees never need the function key. The agent's `company-car-request` skill calls it with `maxPrice = min(budget, 45000)`.
+
+The demo agent in this repo adds the tools from the CLI instead, as `ConnectorTool` YAML files bound with `msagent deployment connection add`. The connection from section 6 has to exist first. Its details URL in Power Apps gives the coding agent the connector and connection IDs, and the agent needs no manual changes. See [`docs/technical.md`](../docs/technical.md#tools).
 
 ---
 

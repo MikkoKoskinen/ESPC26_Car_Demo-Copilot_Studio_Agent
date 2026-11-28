@@ -4,6 +4,10 @@ Meaningful functional changes to the Company Car Assistant solution.
 
 ## 2026-11-28
 
+- **Custom connector:** *Contoso Car Search* created in the agent's solution from `openapi.yaml`, with the function key as an API key connection parameter.
+- **Agent tools:** *Search company cars* and *Get company car* attached to the agent on the Car Search connector, running on the maker's connection so employees never need the key. Deployed to the development draft (not published).
+- **Skill:** the request steps now name the Car Search tools, list the car details to show, allow only cars the tool returned, never raise the price above 45 000 EUR when nothing matches, confirm the picked car, and never claim a save or submit that didn't succeed.
+- **Instructions:** car options come only from the Search company cars tool.
 - **Skill:** `company-car-request` added to the agent and deployed to the development draft (not published). It holds the car rules (45 000 EUR cap including VAT, electric or hybrid only, at most 3 cars, register only) and the request conversation from the plan.
 - **Evaluation:** second Evaluate tab test set, *Car request rules (T1 T2 T3 T4 T5 T8 T9)*, for the skill's rule checks and conversation, from `Evaluations/car-request-rules.csv`. The expected answers stop before saving or searching, since those tools aren't attached yet.
 

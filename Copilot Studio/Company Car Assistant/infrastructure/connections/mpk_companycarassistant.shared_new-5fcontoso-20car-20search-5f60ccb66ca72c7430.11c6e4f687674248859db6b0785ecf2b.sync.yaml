@@ -1,0 +1,3 @@
+connectionReferences:
+  - connectionReferenceLogicalName: mpk_companycarassistant.shared_new-5fcontoso-20car-20search-5f60ccb66ca72c7430.11c6e4f687674248859db6b0785ecf2b
+    connectorId: /providers/Microsoft.PowerApps/apis/shared_new-5fcontoso-20car-20search-5f60ccb66ca72c7430

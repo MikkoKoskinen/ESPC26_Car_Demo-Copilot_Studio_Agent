@@ -1,6 +1,9 @@
 # msagent project registration: tenant, environment and user object IDs (CLI-managed, local only)
 Copilot Studio/.config/agent.config.json
 
+# Custom connector definition pulled by msagent: holds the Azure Function hostname (template: Azure Function/openapi.yaml)
+Copilot Studio/*/connectors/*/openapidefinition.json
+
 # Azure Functions local settings and build output (can hold the function key and connection strings)
 local.settings.json
 .python_packages/
