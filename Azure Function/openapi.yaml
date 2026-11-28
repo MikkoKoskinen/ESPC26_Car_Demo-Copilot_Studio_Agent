@@ -5,7 +5,7 @@ info:
     Mock of the AutoLease leasing catalogue for the Contoso Company Car Assistant.
     Searches company cars (electric and hybrid) and returns at most 3 cars.
   version: '1.0'
-host: <your-function-app-hostname>   # replaced in step 5 of the README, without https://
+host: <your-function-app-hostname>   # replaced in step 5 of Azure-Function.md, without https://
 basePath: /api
 schemes:
   - https

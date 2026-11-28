@@ -1,0 +1,21 @@
+# msagent project registration: tenant, environment and user object IDs (CLI-managed, local only)
+Copilot Studio/.config/agent.config.json
+
+# Azure Functions local settings and build output (can hold the function key and connection strings)
+local.settings.json
+.python_packages/
+bin/
+obj/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db

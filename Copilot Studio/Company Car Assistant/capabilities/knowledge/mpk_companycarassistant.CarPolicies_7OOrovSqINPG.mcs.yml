@@ -1,0 +1,9 @@
+mcs.metadata:
+  componentName: Car Policies
+  description: Contoso company car policy, charging and running costs, and damage instructions. Use for questions about car benefits and rules, not for processing requests.
+kind: KnowledgeSourceConfiguration
+source:
+  kind: SharePointKnowledgeSource
+  siteUrl: "https://mikkokoskinen.sharepoint.com/sites/FleetCompanyCars/Car%20Policies"
+  additionalSearchTerms:
+  targetKind: Folder

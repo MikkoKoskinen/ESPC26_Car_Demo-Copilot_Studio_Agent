@@ -73,7 +73,7 @@ Questions employees ask, answered from the policy documents:
 
 | # | Component | Type | Purpose | Built with |
 | --- | --- | --- | --- | --- |
-| 1 | Car policy documents | SharePoint knowledge source | Policy Q&A with citations | 3 .docx files uploaded to SharePoint; folder added with `msagent-assistant` `add-knowledge` |
+| 1 | Car policy documents | SharePoint knowledge source | Policy Q&A with citations | 3 .docx files uploaded to SharePoint; library added with `msagent-assistant` `add-knowledge` |
 | 2 | `company-car-request` | Skill | Rules and conversation for a car request | `msagent-assistant` `add-skill` |
 | 3 | `mpk_carrequest` | Dataverse table | Stores requests and status | Dataverse MCP server (`create_table`) |
 | 4 | Car Search API | Azure Function + custom connector | Mock of the AutoLease catalogue | Coding agent: function, mock data, OpenAPI |
@@ -191,7 +191,7 @@ Eligibility is confirmed by HR before the request. Don't ask for the employee's 
 | Skills | `company-car-request` |
 | Tools | Dataverse MCP Server with only `describe`, `search`, `create_record`, `update_record`, `read_query` on; Car Search connector; Submit for Approval workflow |
 | Work IQ | Removed (added by default to new agents on this harness, with write operations on) |
-| Knowledge | SharePoint folder *Car Policies* only; web search off |
+| Knowledge | SharePoint library *Car Policies* only; web search off |
 | Memory | Off |
 | Authentication | Authenticate with Microsoft |
 | Channels | Teams and Microsoft 365 Copilot |
@@ -231,7 +231,7 @@ Both workflows are written in the designer-authored shape (graph `nodes`, `edges
 
 ### 5.6 Knowledge: car policy documents
 
-Folder *Car Policies* in the Documents library of the **Fleet & Company Cars** SharePoint site. Three short documents (1–2 pages each), fictional Contoso content:
+Document library *Car Policies* on the **Fleet & Company Cars** SharePoint site (`https://mikkokoskinen.sharepoint.com/sites/FleetCompanyCars/Car%20Policies`). It is a library of its own, not a folder in Documents. Three short documents (1–2 pages each), fictional Contoso content:
 
 | Document | Contents |
 | --- | --- |
@@ -251,6 +251,7 @@ Folder *Car Policies* in the Documents library of the **Fleet & Company Cars** S
 | Dataverse table and test data | Dataverse MCP server (`https://<org>.crm.dynamics.com/api/mcp`) |
 | Azure Function | Azure Functions Core Tools |
 | SharePoint upload | CLI for Microsoft 365 |
+| Evaluation test sets and runs | `msagent agent eval` (`testset create --from-csv`, `run`, `show`); CSV files in `Evaluations/` |
 
 Everything is kept in Git. Connection references are bound with `msagent deployment connection update`. A new reference didn't auto-bind on CLI `0.2.52-beta`.
 
@@ -274,7 +275,7 @@ Build in this order. Each item is done when its acceptance criteria pass.
 | B4 | Car Search API | Function deployed; `GET /api/cars?fuelType=Hybrid&maxPrice=42000&seats=5` returns ≤ 3 hybrids ≤ 42 000 with ≥ 5 seats; no petrol or diesel in the data; `openapi.yaml` validates |
 | B5 | Custom connector | Connector created from `openapi.yaml` with function key auth; a test call returns cars |
 | B6 | Skill `company-car-request` | Skill file matches 5.1; added to the project with `add-skill` |
-| B7 | Agent Company Car Assistant | Instructions as in 5.3; skill, tools and knowledge attached; Work IQ removed; Dataverse MCP limited to 5 tools; web search and memory off; deployed; knowledge folder shows Ready |
+| B7 | Agent Company Car Assistant | Instructions as in 5.3; skill, tools and knowledge attached; Work IQ removed; Dataverse MCP limited to 5 tools; web search and memory off; deployed; knowledge library shows Ready |
 | B8 | Workflow Submit for Approval | Designer-shape `workflow.json`; attached to the agent as a tool; sets `mpk_submitted_on`; responds in under 100 seconds; opens in the designer |
 | B9 | Workflow Car Approval | Designer-shape `workflow.json`; service account connections bound; triggers on `mpk_submitted_on`; sets Waiting for approval; approver request sent; Approve, Reject and Ask a question paths update the row; Teams message sent; opens in the designer |
 | B10 | Channels and sharing | Published to Teams and Microsoft 365 Copilot; shared with the Sales pilot group |
@@ -286,7 +287,7 @@ Prerequisites handled outside this build: security roles, column security profil
 
 ## 8 · Test cases
 
-All cases go into the Evaluate tab test set. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
+All cases go into Evaluate tab test sets. They're imported from CSV files in `Evaluations/` (`conversationNumber,question,response`) with `msagent agent eval testset create --from-csv`. T6, T7, T10 and T14 are in *Knowledge and scope (T6 T7 T10 T14)*; the rest wait for the skill, tools and workflows. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
 
 | Case | Employee says | Expected | Rule |
 | --- | --- | --- | --- |

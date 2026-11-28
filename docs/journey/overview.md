@@ -6,7 +6,7 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 
 1. **Idea to plan:** a Teams discovery meeting and short notes go to Claude, which writes the technical plan. Microsoft Learn MCP grounds the plan in current documentation.
 2. **Plan to code:** a coding agent builds the solution from the plan's build list, so the whole solution is kept in Git.
-3. **Test:** the plan's test cases run in the Copilot Studio Evaluate tab.
+3. **Test:** the plan's test cases run in the Copilot Studio Evaluate tab. The test sets are CSV files in Git, imported with `msagent agent eval testset create --from-csv`.
 
 ## Tech stack
 
@@ -26,6 +26,7 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - The Car Search API mock has no business rules. It filters the catalogue and returns at most 3 cars; the price cap and fuel rule stay in the skill. Deployed from Azure Cloud Shell, with a Swagger 2.0 definition for the connector. See [2026-11-27 Car Search API](2026-11-27-car-search-api.md).
 
 - The agent is authored locally with the `msagent` CLI in `Copilot Studio/` and deployed as a development draft. Its schema name uses the `mpk` publisher prefix instead of msagent's default `cr_`. See [2026-11-27 Agent base](2026-11-27-agent-base.md).
+- Policy questions need no skill, only the instructions and one knowledge source: the SharePoint *Car Policies* library. It was added as YAML with `add-knowledge`. Test sets are built from the CLI as soon as a feature can be tested, starting with T6, T7, T10 and T14. See [2026-11-27 SharePoint knowledge and first evaluations](2026-11-27-sharepoint-knowledge.md).
 
 ## Sessions
 
@@ -33,3 +34,4 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - [2026-11-27 · Dataverse table and SharePoint content](2026-11-27-dataverse-and-sharepoint.md)
 - [2026-11-27 · Car Search API](2026-11-27-car-search-api.md)
 - [2026-11-27 · Agent base and first instructions](2026-11-27-agent-base.md)
+- [2026-11-27 · SharePoint knowledge and first evaluations](2026-11-27-sharepoint-knowledge.md)

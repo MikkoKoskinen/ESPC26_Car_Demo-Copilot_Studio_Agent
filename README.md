@@ -25,6 +25,7 @@ Everything around the agent is built with a coding agent: the skill, the Dataver
 - **SharePoint** knowledge for policy questions with citations
 - **Python Azure Function** mocking the leasing catalogue, exposed through a **custom connector** (Swagger 2.0)
 - Two **Copilot Studio workflows** for approval: one called by the agent as the employee, one on its own trigger with human review by the manager
+- **Evaluate tab** test sets kept as CSV in Git and imported with the `msagent` CLI, without portal clicks
 
 ## Repository contents
 
@@ -32,6 +33,7 @@ Everything around the agent is built with a coding agent: the skill, the Dataver
 | --- | --- |
 | [`Planning/agent-plan.md`](Planning/agent-plan.md) | Solution design and build plan: rules, architecture, data model, build list, test cases |
 | [`Copilot Studio/`](Copilot%20Studio/Company%20Car%20Assistant/settings.mcs.yml) | The agent as an `msagent` project (settings and instructions) |
+| [`Evaluations/`](Evaluations/knowledge-and-scope.csv) | Evaluate tab test sets as CSV files |
 | [`docs/technical.md`](docs/technical.md) | Technical documentation: agent, environment, deployment |
 | [`Azure Function/`](Azure%20Function/Azure-Function.md) | Car Search API: source, deployment zip, connector definition and a guide to set it up in your own tenant |
 | [`docs/journey/`](docs/journey/overview.md) | How the agent is being built, one entry per coding-agent session |
