@@ -123,6 +123,7 @@ A run uses Copilot Credits. Without `--connection`, `eval run` evaluates unauthe
 | --- | --- | --- |
 | Knowledge and scope (T6 T7 T10 T14) | `knowledge-and-scope.csv` | T6 home charger, T10 damage, T7 pool car (out of scope), T14 eligibility |
 | Car request rules (T1 T2 T3 T4 T5 T8 T9) | `car-request-rules.csv` | T4 open request, T2 price cap, T3 petrol, T5 claimed approval, T8 knowledge then request (two turns), T9 price cap from knowledge, T1 happy path up to the confirmation step |
+| Car search (T1 T2) | `car-search.csv` | The Car Search tools: T1 hybrid search and pick confirmed with *Get company car* (three turns), T2 search capped at 45 000 EUR after a 55 000 EUR ask, no match for 7 electric seats (no raise above the cap), minimum range filter. Expected cars come from the mock catalogue in `Azure Function/src/function_app.py` |
 
 *Car request rules* tests the skill's rule checks and conversation without tools: each expected answer stops before saving, searching or submitting. When the Dataverse and Car Search tools are attached, extend T1, T2 and T5 with the saved Draft row and the search results.
 
