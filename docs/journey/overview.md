@@ -27,6 +27,7 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 
 - The agent is authored locally with the `msagent` CLI in `Copilot Studio/` and deployed as a development draft. Its schema name uses the `mpk` publisher prefix instead of msagent's default `cr_`. See [2026-11-27 Agent base](2026-11-27-agent-base.md).
 - Policy questions need no skill, only the instructions and one knowledge source: the SharePoint *Car Policies* library. It was added as YAML with `add-knowledge`. Test sets are built from the CLI as soon as a feature can be tested, starting with T6, T7, T10 and T14. See [2026-11-27 SharePoint knowledge and first evaluations](2026-11-27-sharepoint-knowledge.md).
+- The car rules and request conversation are one skill, `company-car-request`, written as a real `SKILL.md` and imported with the `add-skill` helper, which generates the Copilot Studio companion file. Its rule checks and conversation are tested before any tools exist, with expected answers that stop before saving or searching. See [2026-11-28 Car request skill](2026-11-28-car-request-skill.md).
 
 ## Sessions
 
@@ -35,3 +36,4 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - [2026-11-27 · Car Search API](2026-11-27-car-search-api.md)
 - [2026-11-27 · Agent base and first instructions](2026-11-27-agent-base.md)
 - [2026-11-27 · SharePoint knowledge and first evaluations](2026-11-27-sharepoint-knowledge.md)
+- [2026-11-28 · Car request skill and its first test set](2026-11-28-car-request-skill.md)

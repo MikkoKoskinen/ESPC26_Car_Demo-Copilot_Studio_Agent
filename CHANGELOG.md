@@ -2,6 +2,11 @@
 
 Meaningful functional changes to the Company Car Assistant solution.
 
+## 2026-11-28
+
+- **Skill:** `company-car-request` added to the agent and deployed to the development draft (not published). It holds the car rules (45 000 EUR cap including VAT, electric or hybrid only, at most 3 cars, register only) and the request conversation from the plan.
+- **Evaluation:** second Evaluate tab test set, *Car request rules (T1 T2 T3 T4 T5 T8 T9)*, for the skill's rule checks and conversation, from `Evaluations/car-request-rules.csv`. The expected answers stop before saving or searching, since those tools aren't attached yet.
+
 ## 2026-11-27
 
 - **Agent:** Company Car Assistant created as a development draft in Copilot Studio, with the first version of its instructions (role, request behaviour, policy and damage answers, scope, status values). No skill, tools or knowledge attached yet.

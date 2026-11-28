@@ -287,7 +287,7 @@ Prerequisites handled outside this build: security roles, column security profil
 
 ## 8 · Test cases
 
-All cases go into Evaluate tab test sets. They're imported from CSV files in `Evaluations/` (`conversationNumber,question,response`) with `msagent agent eval testset create --from-csv`. T6, T7, T10 and T14 are in *Knowledge and scope (T6 T7 T10 T14)*; the rest wait for the skill, tools and workflows. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
+All cases go into Evaluate tab test sets. They're imported from CSV files in `Evaluations/` (`conversationNumber,question,response`) with `msagent agent eval testset create --from-csv`. T6, T7, T10 and T14 are in *Knowledge and scope (T6 T7 T10 T14)*. T1–T5, T8 and T9 are in *Car request rules (T1 T2 T3 T4 T5 T8 T9)*, with expected answers that stop before saving or searching until the tools are attached; T1, T2 and T5 are then extended. T11–T13 wait for the workflows. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
 
 | Case | Employee says | Expected | Rule |
 | --- | --- | --- | --- |

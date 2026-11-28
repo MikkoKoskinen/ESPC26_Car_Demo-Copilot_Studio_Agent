@@ -1,0 +1,6 @@
+mcs.metadata:
+  componentName: company-car-request
+  description: Guides an employee through a company car request, checks it against the company car rules, and prepares it for search and approval. Use whenever someone asks for a company car or wants to change a car request.
+  schemaName: mpk_companycarassistant.skill.companycarrequest_yjB
+kind: InlineAgentSkill
+skillFolderName: company-car-request

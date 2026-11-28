@@ -32,7 +32,7 @@ Everything around the agent is built with a coding agent: the skill, the Dataver
 | Folder / file | Contents |
 | --- | --- |
 | [`Planning/agent-plan.md`](Planning/agent-plan.md) | Solution design and build plan: rules, architecture, data model, build list, test cases |
-| [`Copilot Studio/`](Copilot%20Studio/Company%20Car%20Assistant/settings.mcs.yml) | The agent as an `msagent` project (settings and instructions) |
+| [`Copilot Studio/`](Copilot%20Studio/Company%20Car%20Assistant/settings.mcs.yml) | The agent as an `msagent` project (settings and instructions, the `company-car-request` skill, knowledge) |
 | [`Evaluations/`](Evaluations/knowledge-and-scope.csv) | Evaluate tab test sets as CSV files |
 | [`docs/technical.md`](docs/technical.md) | Technical documentation: agent, environment, deployment |
 | [`Azure Function/`](Azure%20Function/Azure-Function.md) | Car Search API: source, deployment zip, connector definition and a guide to set it up in your own tenant |
