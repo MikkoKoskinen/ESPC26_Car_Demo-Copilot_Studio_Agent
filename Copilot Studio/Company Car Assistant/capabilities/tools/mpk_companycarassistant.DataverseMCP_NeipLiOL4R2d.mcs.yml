@@ -1,0 +1,14 @@
+mcs.metadata:
+  componentName: Dataverse MCP Server
+  description: Reads and writes the employee's own Company Car Request rows (table mpk_carrequest) in Dataverse. Use it to save a confirmed car request, add the picked car to it, and look up the employee's own requests and their status. Runs with the employee's own Dataverse permissions.
+kind: McpTool
+authMode: Invoker
+connectionReference: mpk_companycarassistant.shared_commondataserviceforapps.b7b52ec55ea24fec9e47f312d2fb9da5
+connectorId: /providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps
+operationId: InvokeMCP
+allowedTools:
+  - describe
+  - search
+  - create_record
+  - update_record
+  - read_query

@@ -4,6 +4,11 @@ Meaningful functional changes to the Company Car Assistant solution.
 
 ## 2026-11-28
 
+- **Agent tools:** Dataverse MCP Server attached, limited to `describe`, `search`, `create_record`, `update_record` and `read_query`, running with each employee's own Dataverse connection so they only see their own requests.
+- **Skill:** after the employee picks a car, the request and the car are saved to `mpk_carrequest` in one write, as a draft titled with the car (for example *Skoda Superb Combi iV · 41 900 EUR*). Employees can ask about their own requests and their status.
+- **Instructions:** requests live only in `mpk_carrequest`; the agent never writes the status, submission or decision columns, and an empty status means Draft.
+- **Evaluation:** *Car search (T1 T2)* T1 now expects one saved draft with the car after the pick.
+- **Published:** the agent is live (development deployment), including the save-after-pick skill. Teams, Microsoft 365 Copilot and sharing come later.
 - **Custom connector:** *Contoso Car Search* created in the agent's solution from `openapi.yaml`, with the function key as an API key connection parameter.
 - **Agent tools:** *Search company cars* and *Get company car* attached to the agent on the Car Search connector, running on the maker's connection so employees never need the key. Deployed to the development draft (not published).
 - **Skill:** the request steps now name the Car Search tools, list the car details to show, allow only cars the tool returned, never raise the price above 45 000 EUR when nothing matches, confirm the picked car, and never claim a save or submit that didn't succeed.

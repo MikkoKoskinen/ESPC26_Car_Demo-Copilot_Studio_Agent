@@ -34,7 +34,9 @@ configuration:
             For requests that aren't covered, such as pool car booking or ordering a car, say they aren't covered. Don't invent a process.
 
             # Car request status values
-            The Status choice column on the Company Car Request table uses these integer values:
+            Car requests are stored in the Dataverse table mpk_carrequest, through the Dataverse MCP Server tool. Use only that table. Use the column logical names given in the company-car-request skill; call describe on tables/mpk_carrequest if you're unsure. Never write mpk_status, mpk_submitted_on or mpk_decision_comments. An empty status means Draft.
+
+            The Status choice column (mpk_status) on the Company Car Request table uses these integer values:
             - Draft = 100000000
             - Waiting for approval = 100000001
             - Approved = 100000002

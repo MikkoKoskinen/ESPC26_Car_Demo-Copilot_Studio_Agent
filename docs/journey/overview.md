@@ -30,6 +30,7 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - The car rules and request conversation are one skill, `company-car-request`, written as a real `SKILL.md` and imported with the `add-skill` helper, which generates the Copilot Studio companion file. Its rule checks and conversation are tested before any tools exist, with expected answers that stop before saving or searching. See [2026-11-28 Car request skill](2026-11-28-car-request-skill.md).
 
 - The Car Search custom connector was created with `pac connector create`, and its two operations were attached as `ConnectorTool` YAML bound with `msagent deployment connection add`, without adding them in the portal. The one manual step was creating the connection in the Power Platform connector settings. With that connection's details URL, the coding agent added the tools, and the agent didn't need any manual change. The tools run on the maker's connection, so only the maker holds the function key. See [2026-11-28 Car Search connector and tools](2026-11-28-car-search-connector.md).
+- The Dataverse MCP Server was attached as `McpTool` YAML with `allowedTools`, again without the portal. The coding agent found the operation ID in the connector definition, the field in the CLI's object model, and the tool names from the server itself, through the local Dataverse MCP proxy. It runs as the employee, so row-level security applies. A planned CCR autonumber was dropped after a test showed that Dataverse MCP fills the primary name itself. See [2026-11-28 Dataverse MCP tool](2026-11-28-dataverse-mcp-tool.md).
 
 ## Sessions
 
@@ -40,3 +41,4 @@ How the Company Car Assistant is being built: from a discovery meeting to a work
 - [2026-11-27 · SharePoint knowledge and first evaluations](2026-11-27-sharepoint-knowledge.md)
 - [2026-11-28 · Car request skill and its first test set](2026-11-28-car-request-skill.md)
 - [2026-11-28 · Car Search connector and tools](2026-11-28-car-search-connector.md)
+- [2026-11-28 · Dataverse MCP tool](2026-11-28-dataverse-mcp-tool.md)

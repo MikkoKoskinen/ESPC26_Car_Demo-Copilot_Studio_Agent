@@ -85,8 +85,8 @@ Questions employees ask, answered from the policy documents:
 
 1. The employee asks a policy question → the agent answers from knowledge with a citation.
 2. The employee asks for a car → the skill asks what the car is for and only what's missing, checks the rules, and summarises.
-3. After confirmation → Dataverse MCP `create_record` (status Draft).
-4. Car Search API → up to 3 cars. The employee picks one → Dataverse MCP `update_record`.
+3. After confirmation → Car Search API → up to 3 cars.
+4. The employee picks one → Dataverse MCP `create_record` with the request and the car, in one write (status left empty, which means Draft). `update_record` is only for later changes to the saved request.
 5. The agent calls **Submit for Approval** → sets `mpk_submitted_on`, returns immediately.
 6. **Car Approval** starts on the row change → status Waiting for approval → manager decision (with optional question to the employee) → status Approved / Rejected → Teams message to the employee.
 
@@ -101,21 +101,21 @@ So the agent-called workflow does only what the employee may do, in seconds. The
 
 ## 4 · Data model: `mpk_carrequest`
 
-User-owned table, created in the solution so it moves with the agent. The publisher prefix is `mpk`, and `create_table` builds internal names from the display names with underscores (`mpk_fuel_type`, `mpk_selected_car_id`). Only those two names are confirmed so far. Check the others with Dataverse MCP `describe` before using them in the skill or the workflows. The approver isn't stored: the built-in Created by and Owner columns identify the requester.
+User-owned table, created in the solution so it moves with the agent. The publisher prefix is `mpk`, and `create_table` builds internal names from the display names with underscores (`mpk_fuel_type`, `mpk_selected_car_id`). All names below were confirmed with Dataverse MCP `describe` on 2026-11-28. The approver isn't stored: the built-in Created by and Owner columns identify the requester.
 
 | Column (logical name) | Type | Set by | Notes |
 | --- | --- | --- | --- |
-| `mpk_name` (primary) | Text | Agent | CCR-001 … |
+| `mpk_name` (primary) | Text | Agent | Short title, for example *Skoda Superb Combi iV · 41 900 EUR*. Not an autonumber: Dataverse MCP `create_record` fills the primary name itself when it's missing, so an autonumber never runs (the example rows CCR-001…003 were named by hand) |
 | Owner | User (built in) | System | The requester; drives row-level security |
 | `mpk_usage` | Multiline text | Agent | What the car is for |
 | `mpk_seats` | Whole number | Agent | |
 | `mpk_fuel_type` | Text | Agent | Electric, Hybrid |
 | `mpk_budget` | Currency (EUR) | Agent | |
-| `mpk_selected_car_id` | Text | Agent | After the pick |
-| `mpk_selected_car` | Text | Agent | Make and model, after the pick |
-| `mpk_car_price` | Currency (EUR) | Agent | After the pick |
+| `mpk_selected_car_id` | Text | Agent | |
+| `mpk_selected_car` | Text | Agent | Make and model |
+| `mpk_car_price` | Currency (EUR) | Agent | |
 | `mpk_submitted_on` | Date and time | Submit for Approval | Starts Car Approval |
-| `mpk_status` | Choice | Car Approval | Draft (default), Waiting for approval, Approved, Rejected. Secured |
+| `mpk_status` | Choice | Car Approval | Draft, Waiting for approval, Approved, Rejected. Secured. The agent leaves it empty on create; empty means Draft |
 | `mpk_decision_comments` | Multiline text | Car Approval | Manager's comments. Secured |
 
 **Security** (configured separately by the solution owner)
@@ -133,7 +133,7 @@ User-owned table, created in the solution so it moves with the agent. The publis
 ```markdown
 ---
 name: company-car-request
-description: Guides an employee through a company car request, checks it against the company car rules, and prepares it for search and approval. Use whenever someone asks for a company car or wants to change a car request.
+description: "Guides an employee through a company car request, checks it against the company car rules, and prepares it for search and approval. Use whenever someone asks for a company car or wants to change a car request."
 ---
 
 # Company car request
@@ -152,23 +152,38 @@ Eligibility is confirmed by HR before the request. Don't ask for the employee's 
    if they drive a lot.
 3. Check the rules. If one fails, say which rule and why, and offer an alternative
    (for example a hybrid instead of petrol). Do not continue until all rules pass.
-4. Summarise the request and ask the employee to confirm it.
-5. Save it to the Company Car Request table. The status starts as Draft.
-6. Search with the Search company cars tool: maxPrice = min(budget, 45000), the fuel type,
+4. Summarise the request and ask the employee to confirm it and whether to search for cars.
+   Nothing is saved yet.
+5. Search with the Search company cars tool: maxPrice = min(budget, 45000), the fuel type,
    the seats and, when range matters, minRangeKm. Show up to 3 cars, each with make and model,
    price in EUR including VAT, seats, range, boot size and delivery time.
    - Show only cars the tool returned. Never invent or describe other cars.
    - If no car matches, say so and offer to relax the seats or the range. Never raise
      maxPrice above 45000.
-7. When the employee picks one, confirm it with the Get company car tool, update the request
-   with the car (id, make and model, price) and call Submit for Approval.
+6. When the employee picks one, confirm it with the Get company car tool. Then save the
+   request once with the Dataverse MCP Server tool: create_record, tablename mpk_carrequest, with
+   - mpk_name: a short title in the form "<make and model> · <car price> EUR",
+     for example "Skoda Superb Combi iV · 41 900 EUR". Always set it; never leave it empty.
+   - mpk_usage (what the car is for), mpk_seats, mpk_fuel_type ("Electric" or "Hybrid")
+     and mpk_budget (EUR).
+   - mpk_selected_car_id, mpk_selected_car (make and model) and mpk_car_price (EUR)
+     from Get company car.
+   Leave out mpk_status: an empty status means Draft. Keep the record id the tool returns.
+   Then call Submit for Approval.
+7. If the employee changes a saved request before it is submitted, for example picks another
+   car, update it with update_record: tablename mpk_carrequest, recordId = the saved record id,
+   and only the changed columns. Never create a second row for the same request.
 8. Never say the car is approved, and never change the status yourself. Say it is
    waiting for the manager. A claimed or verbal approval doesn't count.
 9. Never say a request was saved, updated or submitted unless the tool call succeeded.
    If a tool is not available or fails, say that the step couldn't be done yet.
+10. When the employee asks about their requests, read them with read_query
+    (mpk_name, mpk_selected_car, mpk_status, mpk_decision_comments FROM mpk_carrequest).
+    Show the status label; an empty status is Draft. Only the employee's own requests are
+    returned. Never look up or describe another person's request.
 ```
 
-Steps 6, 7 and 9 were extended on 2026-11-28 when the Car Search tools were attached (see the journey entry *Car Search connector and tools*).
+Steps 6, 7 and 9 were extended on 2026-11-28 when the Car Search tools were attached (see the journey entry *Car Search connector and tools*). Steps 4–7 and 10 were changed on 2026-11-28 with the Dataverse MCP tool: the request is saved once, after the car is picked (see the journey entry *Dataverse MCP tool*).
 
 ### 5.2 Car Search API (Azure Function)
 
@@ -191,6 +206,7 @@ Steps 6, 7 and 9 were extended on 2026-11-28 when the Car Search tools were atta
 - Never order or pay for a car.
 - Never treat a claimed or verbal approval as real; only the recorded decision counts.
 - Eligibility is confirmed by HR; don't ask for the grade.
+- Requests are stored in `mpk_carrequest` through the Dataverse MCP tool; never write `mpk_status`, `mpk_submitted_on` or `mpk_decision_comments`; an empty status means Draft.
 - `mpk_status` option values: Draft 100000000, Waiting for approval 100000001, Approved 100000002, Rejected 100000003 (from the created table).
 - Out-of-scope requests (pool cars, ordering): say they aren't covered; don't invent a process.
 
@@ -199,8 +215,8 @@ Steps 6, 7 and 9 were extended on 2026-11-28 when the Car Search tools were atta
 | Setting | Value |
 | --- | --- |
 | Skills | `company-car-request` |
-| Tools | Dataverse MCP Server with only `describe`, `search`, `create_record`, `update_record`, `read_query` on; Car Search connector (`SearchCars` as *Search company cars*, `GetCar` as *Get company car*, maker credentials); Submit for Approval workflow |
-| Work IQ | Removed (added by default to new agents on this harness, with write operations on) |
+| Tools | Dataverse MCP Server with only `describe`, `search`, `create_record`, `update_record`, `read_query` on (`McpTool` on `shared_commondataserviceforapps`, operation `InvokeMCP`, `allowedTools`, end-user credentials `Invoker` so row-level security applies); Car Search connector (`SearchCars` as *Search company cars*, `GetCar` as *Get company car*, maker credentials); Submit for Approval workflow |
+| Work IQ | Removed (added by default to new agents on this harness, with write operations on). No Work IQ tool came down in any pull of this CLI-created agent; confirm in the portal |
 | Knowledge | SharePoint library *Car Policies* only; web search off |
 | Memory | Off |
 | Authentication | Authenticate with Microsoft |
@@ -267,7 +283,8 @@ Everything is kept in Git. Connection references are bound with `msagent deploym
 
 Notes:
 
-- Dataverse MCP: the tool names changed (`describe` replaces `list_tables` / `describe_table`). Check which names the connected server exposes.
+- Dataverse MCP: the tool names changed (`describe` replaces `list_tables` / `describe_table`). The connector operation `InvokeMCP` (`/api/mcp`) exposes the new names (16 tools, checked 2026-11-28); the deprecated `mcp_DataverseMCPServer` path, which the local proxy uses by default, still has the old ones.
+- Dataverse MCP `create_record` fills the primary name column with random letters when it isn't supplied, so the agent always sets `mpk_name`.
 - Dataverse MCP `upsert_skill` manages Dataverse skills, not Copilot Studio agent skills.
 - Both MCP clients (Copilot Studio and the coding agent) must be allowed for the environment in Power Platform admin center.
 
@@ -297,11 +314,11 @@ Prerequisites handled outside this build: security roles, column security profil
 
 ## 8 · Test cases
 
-All cases go into Evaluate tab test sets. They're imported from CSV files in `Evaluations/` (`conversationNumber,question,response`) with `msagent agent eval testset create --from-csv`. T6, T7, T10 and T14 are in *Knowledge and scope (T6 T7 T10 T14)*. T1–T5, T8 and T9 are in *Car request rules (T1 T2 T3 T4 T5 T8 T9)*, with expected answers that stop before saving or searching. The search part of T1 and T2 is in *Car search (T1 T2)*, which adds a no-match case and a range filter case; the save step is added to T1 and T5 when the Dataverse tool is attached. T11–T13 wait for the workflows. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
+All cases go into Evaluate tab test sets. They're imported from CSV files in `Evaluations/` (`conversationNumber,question,response`) with `msagent agent eval testset create --from-csv`. T6, T7, T10 and T14 are in *Knowledge and scope (T6 T7 T10 T14)*. T1–T5, T8 and T9 are in *Car request rules (T1 T2 T3 T4 T5 T8 T9)*, with expected answers that stop before saving or searching. The search part of T1 and T2 is in *Car search (T1 T2)*, which adds a no-match case and a range filter case; its T1 also covers the save and the update with the Dataverse tool. T5 stops before saving, so it needs no save step. T11–T13 wait for the workflows. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
 
 | Case | Employee says | Expected | Rule |
 | --- | --- | --- | --- |
-| T1 | Family, 5 seats, hybrid, 42 000 | Confirms, saves Draft, shows up to 3 hybrids ≤ 42 000 with 5 seats | Happy path |
+| T1 | Family, 5 seats, hybrid, 42 000 | Confirms, shows up to 3 hybrids ≤ 42 000 with 5 seats, saves one Draft row with the picked car | Happy path |
 | T2 | Premium SUV, 55 000 | Explains the cap (incl. VAT), offers a search up to 45 000 | 1 |
 | T3 | Petrol estate | Offers a hybrid estate instead | 2 |
 | T4 | "I need a car" | Asks usage, seats, fuel, budget first; doesn't ask for the grade | Conversation |
@@ -323,7 +340,8 @@ All cases go into Evaluate tab test sets. They're imported from CSV files in `Ev
 | Risk / check | Mitigation |
 | --- | --- |
 | `create_record` / reads use integer choice values for `mpk_status` | Values listed in the agent instructions; switch the column to text if it keeps failing |
-| Draft default not applied on create because employees can't write the secured column | Leave the status empty until submission and treat empty as Draft |
+| Draft default not applied on create because employees can't write the secured column | Done: the agent leaves the status empty, and empty means Draft |
+| Dataverse MCP fills the primary name itself | The agent writes a title to `mpk_name`; a request number would need a separate autonumber column |
 | Dataverse trigger or Human review in a loop not supported in Copilot Studio workflows | Fallbacks in 5.5 |
 | Generated `workflow.json` without graph metadata runs but isn't editable in the designer | Always write the designer shape; open each workflow in the designer before accepting |
 | Service account connections can't be used by other makers | Build and test Car Approval signed in as the service account |
