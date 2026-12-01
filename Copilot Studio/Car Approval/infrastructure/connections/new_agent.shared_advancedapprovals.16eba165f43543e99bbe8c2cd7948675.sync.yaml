@@ -1,0 +1,3 @@
+connectionReferences:
+  - connectionReferenceLogicalName: new_agent.shared_advancedapprovals.16eba165f43543e99bbe8c2cd7948675
+    connectorId: /providers/Microsoft.PowerApps/apis/shared_advancedapprovals

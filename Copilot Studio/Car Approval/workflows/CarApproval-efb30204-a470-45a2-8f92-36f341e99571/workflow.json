@@ -1,0 +1,1500 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_agent.shared_commondataserviceforapps.452693aea3c045549c4e2ed8960bf2ae"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_advancedapprovals": {
+        "api": {
+          "name": "shared_advancedapprovals"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_agent.shared_advancedapprovals.16eba165f43543e99bbe8c2cd7948675"
+        },
+        "runtimeSource": "embedded"
+      },
+      "shared_teams": {
+        "api": {
+          "name": "shared_teams"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "new_agent.shared_teams.b3f11244e3ce4e0db7a95258fcb36b0f"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "When_a_row_is_added,_modified_or_deleted": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "subscriptionRequest/message": 3,
+              "subscriptionRequest/entityname": "mpk_carrequest",
+              "subscriptionRequest/scope": 4,
+              "subscriptionRequest/filteringattributes": "mpk_submitted_on",
+              "subscriptionRequest/filterexpression": "mpk_submitted_on ne null"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "metadata": {
+            "associatedData": {
+              "graph": {
+                "name": "Car Approval",
+                "nodes": [
+                  {
+                    "id": "start-ac41c787-0ab5-50e5-93d2-1b81b0ce75c6",
+                    "name": "When a row is added, modified or deleted",
+                    "type": "start",
+                    "version": 1,
+                    "position": {
+                      "x": 250,
+                      "y": 0
+                    },
+                    "data": {
+                      "config": {
+                        "triggerType": "connector",
+                        "connector": {
+                          "apiName": "shared_commondataserviceforapps",
+                          "operationName": "SubscribeWebhookTrigger",
+                          "displayName": "When a row is added, modified or deleted",
+                          "operationType": "OpenApiConnectionWebhook",
+                          "connectionName": "shared_commondataserviceforapps",
+                          "parameters": {
+                            "subscriptionRequest/message": 3,
+                            "subscriptionRequest/entityname": "mpk_carrequest",
+                            "subscriptionRequest/scope": 4,
+                            "subscriptionRequest/filteringattributes": "mpk_submitted_on",
+                            "subscriptionRequest/filterexpression": "mpk_submitted_on ne null"
+                          }
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {},
+                            "required": []
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 261,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-44276c26-2a4b-5e72-946b-dee3cde73f12",
+                    "name": "Get the request",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": 250,
+                      "y": 150
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_commondataserviceforapps",
+                        "displayName": "Microsoft Dataverse",
+                        "iconUri": "",
+                        "brandColor": "#742774",
+                        "operationName": "GetItem",
+                        "operationType": "OpenApiConnection",
+                        "connectionName": "shared_commondataserviceforapps",
+                        "parameters": {
+                          "entityName": "mpk_carrequests",
+                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                          "$expand": "owninguser($select=fullname,internalemailaddress)"
+                        },
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "entityName": {
+                              "type": "string",
+                              "title": "entityName",
+                              "x-ms-property-name-alias": "entityName"
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "title": "recordId",
+                              "x-ms-property-name-alias": "recordId"
+                            },
+                            "$expand": {
+                              "type": "string",
+                              "title": "$expand",
+                              "x-ms-property-name-alias": "$expand"
+                            }
+                          },
+                          "required": [
+                            "entityName",
+                            "recordId"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-814dab01-1831-511e-80c0-f2bc59ce1a3b",
+                    "name": "Set waiting for approval",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": 250,
+                      "y": 280
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_commondataserviceforapps",
+                        "displayName": "Microsoft Dataverse",
+                        "iconUri": "",
+                        "brandColor": "#742774",
+                        "operationName": "UpdateOnlyRecord",
+                        "operationType": "OpenApiConnection",
+                        "connectionName": "shared_commondataserviceforapps",
+                        "parameters": {
+                          "entityName": "mpk_carrequests",
+                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                          "item/mpk_status": 100000001
+                        },
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "entityName": {
+                              "type": "string",
+                              "title": "entityName",
+                              "x-ms-property-name-alias": "entityName"
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "title": "recordId",
+                              "x-ms-property-name-alias": "recordId"
+                            },
+                            "item/mpk_status": {
+                              "type": "integer",
+                              "title": "mpk_status",
+                              "x-ms-property-name-alias": "item/mpk_status"
+                            }
+                          },
+                          "required": [
+                            "entityName",
+                            "recordId"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-ccf89683-c12b-555b-81e6-2f05047d4344",
+                    "name": "Ask the approver",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": 250,
+                      "y": 410
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_advancedapprovals",
+                        "displayName": "Human review",
+                        "iconUri": "",
+                        "brandColor": "#109CD1",
+                        "operationName": "RequestForInformation",
+                        "operationType": "OpenApiConnectionWebhook",
+                        "connectionName": "shared_advancedapprovals",
+                        "parameters": {
+                          "RequestForInformationInput/channel": "Outlook",
+                          "RequestForInformationInput/title": "Company car request: @{body('Get_the_request')?['mpk_name']}",
+                          "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p>",
+                          "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
+                          "RequestForInformationInput/input": {
+                            "type": "object",
+                            "properties": {
+                              "decision": {
+                                "title": "Decision",
+                                "description": "Approve, reject, or ask the employee a question",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true,
+                                "enum": [
+                                  "Approve",
+                                  "Reject",
+                                  "Ask a question"
+                                ]
+                              },
+                              "comments": {
+                                "title": "Comments",
+                                "description": "Comments for the employee, or your question",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true
+                              }
+                            },
+                            "required": [
+                              "decision"
+                            ]
+                          }
+                        },
+                        "paletteIconHint": "humanReview",
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "RequestForInformationInput": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "title": "Title",
+                                  "description": "Specify the title of the request.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/title"
+                                },
+                                "message": {
+                                  "type": "string",
+                                  "title": "Message",
+                                  "description": "Specify the message for the request.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/message"
+                                },
+                                "assignedTo": {
+                                  "type": "string",
+                                  "title": "Assigned to (first to respond)",
+                                  "format": "email",
+                                  "x-ms-dynamic-list": {
+                                    "builtInOperation": "AadGraph.GetUsers",
+                                    "parameters": {},
+                                    "itemValuePath": "mail",
+                                    "itemTitlePath": "displayName"
+                                  },
+                                  "description": "Recipient email addresses, UPNs, or Microsoft Entra user ids separated by semicolons. The response from the first user to respond to the request is used.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/assignedTo"
+                                },
+                                "channel": {
+                                  "type": "string",
+                                  "title": "Channel",
+                                  "default": "Outlook",
+                                  "enum": [
+                                    "Outlook",
+                                    "Teams"
+                                  ],
+                                  "x-ms-enum-values": [
+                                    {
+                                      "displayName": "Outlook",
+                                      "value": "Outlook"
+                                    },
+                                    {
+                                      "displayName": "Teams",
+                                      "value": "Teams"
+                                    }
+                                  ],
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/channel"
+                                },
+                                "input": {
+                                  "type": "object",
+                                  "title": "Input",
+                                  "properties": {},
+                                  "required": [],
+                                  "description": "Input definition.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/input"
+                                }
+                              },
+                              "required": [
+                                "assignedTo",
+                                "channel",
+                                "input",
+                                "message",
+                                "title"
+                              ],
+                              "x-ms-property-name-alias": "RequestForInformationInput"
+                            }
+                          },
+                          "required": [
+                            "RequestForInformationInput"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {
+                              "decision": {
+                                "title": "Decision",
+                                "description": "Approve, reject, or ask the employee a question",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true,
+                                "enum": [
+                                  "Approve",
+                                  "Reject",
+                                  "Ask a question"
+                                ]
+                              },
+                              "comments": {
+                                "title": "Comments",
+                                "description": "Comments for the employee, or your question",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true
+                              }
+                            },
+                            "required": [
+                              "decision"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3",
+                    "name": "Question for the employee",
+                    "type": "ifElse",
+                    "version": 1,
+                    "position": {
+                      "x": 250,
+                      "y": 540
+                    },
+                    "data": {
+                      "config": {
+                        "conditions": [
+                          {
+                            "id": "ece2d3d3-f9d1-5a7b-993b-a6b53e5cd422",
+                            "name": "If",
+                            "expression": "{\n  \"and\": [\n    {\n      \"equals\": [\n        \"@body('Ask_the_approver')?['decision']\",\n        \"Ask a question\"\n      ]\n    }\n  ]\n}"
+                          }
+                        ]
+                      },
+                      "outcomes": [
+                        {
+                          "id": "condition:ece2d3d3-f9d1-5a7b-993b-a6b53e5cd422",
+                          "label": "If"
+                        },
+                        {
+                          "id": "else",
+                          "label": "Else"
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 169
+                    }
+                  },
+                  {
+                    "id": "connector-06ac61cc-2134-5969-8030-f3669aedd6ec",
+                    "name": "Ask the employee",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": -50,
+                      "y": 790
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_advancedapprovals",
+                        "displayName": "Human review",
+                        "iconUri": "",
+                        "brandColor": "#109CD1",
+                        "operationName": "RequestForInformation",
+                        "operationType": "OpenApiConnectionWebhook",
+                        "connectionName": "shared_advancedapprovals",
+                        "parameters": {
+                          "RequestForInformationInput/channel": "Outlook",
+                          "RequestForInformationInput/title": "Question about your company car request",
+                          "RequestForInformationInput/message": "<p>Your approver has a question about your request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b>:</p><p>@{body('Ask_the_approver')?['comments']}</p>",
+                          "RequestForInformationInput/assignedTo": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                          "RequestForInformationInput/input": {
+                            "type": "object",
+                            "properties": {
+                              "answer": {
+                                "title": "Answer",
+                                "description": "Your answer to the approver",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true
+                              }
+                            },
+                            "required": [
+                              "answer"
+                            ]
+                          }
+                        },
+                        "paletteIconHint": "humanReview",
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "RequestForInformationInput": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "title": "Title",
+                                  "description": "Specify the title of the request.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/title"
+                                },
+                                "message": {
+                                  "type": "string",
+                                  "title": "Message",
+                                  "description": "Specify the message for the request.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/message"
+                                },
+                                "assignedTo": {
+                                  "type": "string",
+                                  "title": "Assigned to (first to respond)",
+                                  "format": "email",
+                                  "x-ms-dynamic-list": {
+                                    "builtInOperation": "AadGraph.GetUsers",
+                                    "parameters": {},
+                                    "itemValuePath": "mail",
+                                    "itemTitlePath": "displayName"
+                                  },
+                                  "description": "Recipient email addresses, UPNs, or Microsoft Entra user ids separated by semicolons. The response from the first user to respond to the request is used.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/assignedTo"
+                                },
+                                "channel": {
+                                  "type": "string",
+                                  "title": "Channel",
+                                  "default": "Outlook",
+                                  "enum": [
+                                    "Outlook",
+                                    "Teams"
+                                  ],
+                                  "x-ms-enum-values": [
+                                    {
+                                      "displayName": "Outlook",
+                                      "value": "Outlook"
+                                    },
+                                    {
+                                      "displayName": "Teams",
+                                      "value": "Teams"
+                                    }
+                                  ],
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/channel"
+                                },
+                                "input": {
+                                  "type": "object",
+                                  "title": "Input",
+                                  "properties": {},
+                                  "required": [],
+                                  "description": "Input definition.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/input"
+                                }
+                              },
+                              "required": [
+                                "assignedTo",
+                                "channel",
+                                "input",
+                                "message",
+                                "title"
+                              ],
+                              "x-ms-property-name-alias": "RequestForInformationInput"
+                            }
+                          },
+                          "required": [
+                            "RequestForInformationInput"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {
+                              "answer": {
+                                "title": "Answer",
+                                "description": "Your answer to the approver",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true
+                              }
+                            },
+                            "required": [
+                              "answer"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-f5f8df54-023f-5021-9ebb-cecc01fdcae6",
+                    "name": "Ask the approver again",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": -50,
+                      "y": 920
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_advancedapprovals",
+                        "displayName": "Human review",
+                        "iconUri": "",
+                        "brandColor": "#109CD1",
+                        "operationName": "RequestForInformation",
+                        "operationType": "OpenApiConnectionWebhook",
+                        "connectionName": "shared_advancedapprovals",
+                        "parameters": {
+                          "RequestForInformationInput/channel": "Outlook",
+                          "RequestForInformationInput/title": "Company car request (answered): @{body('Get_the_request')?['mpk_name']}",
+                          "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p><p><b>Your question:</b> @{body('Ask_the_approver')?['comments']}<br><b>Employee's answer:</b> @{body('Ask_the_employee')?['answer']}</p>",
+                          "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
+                          "RequestForInformationInput/input": {
+                            "type": "object",
+                            "properties": {
+                              "decision": {
+                                "title": "Decision",
+                                "description": "Approve or reject",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true,
+                                "enum": [
+                                  "Approve",
+                                  "Reject"
+                                ]
+                              },
+                              "comments": {
+                                "title": "Comments",
+                                "description": "Comments for the employee",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true
+                              }
+                            },
+                            "required": [
+                              "decision"
+                            ]
+                          }
+                        },
+                        "paletteIconHint": "humanReview",
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "RequestForInformationInput": {
+                              "type": "object",
+                              "properties": {
+                                "title": {
+                                  "type": "string",
+                                  "title": "Title",
+                                  "description": "Specify the title of the request.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/title"
+                                },
+                                "message": {
+                                  "type": "string",
+                                  "title": "Message",
+                                  "description": "Specify the message for the request.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/message"
+                                },
+                                "assignedTo": {
+                                  "type": "string",
+                                  "title": "Assigned to (first to respond)",
+                                  "format": "email",
+                                  "x-ms-dynamic-list": {
+                                    "builtInOperation": "AadGraph.GetUsers",
+                                    "parameters": {},
+                                    "itemValuePath": "mail",
+                                    "itemTitlePath": "displayName"
+                                  },
+                                  "description": "Recipient email addresses, UPNs, or Microsoft Entra user ids separated by semicolons. The response from the first user to respond to the request is used.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/assignedTo"
+                                },
+                                "channel": {
+                                  "type": "string",
+                                  "title": "Channel",
+                                  "default": "Outlook",
+                                  "enum": [
+                                    "Outlook",
+                                    "Teams"
+                                  ],
+                                  "x-ms-enum-values": [
+                                    {
+                                      "displayName": "Outlook",
+                                      "value": "Outlook"
+                                    },
+                                    {
+                                      "displayName": "Teams",
+                                      "value": "Teams"
+                                    }
+                                  ],
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/channel"
+                                },
+                                "input": {
+                                  "type": "object",
+                                  "title": "Input",
+                                  "properties": {},
+                                  "required": [],
+                                  "description": "Input definition.",
+                                  "x-ms-visibility": "important",
+                                  "x-ms-property-name-alias": "RequestForInformationInput/input"
+                                }
+                              },
+                              "required": [
+                                "assignedTo",
+                                "channel",
+                                "input",
+                                "message",
+                                "title"
+                              ],
+                              "x-ms-property-name-alias": "RequestForInformationInput"
+                            }
+                          },
+                          "required": [
+                            "RequestForInformationInput"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {
+                              "decision": {
+                                "title": "Decision",
+                                "description": "Approve or reject",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true,
+                                "enum": [
+                                  "Approve",
+                                  "Reject"
+                                ]
+                              },
+                              "comments": {
+                                "title": "Comments",
+                                "description": "Comments for the employee",
+                                "type": "string",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true
+                              }
+                            },
+                            "required": [
+                              "decision"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-8e2045b8-255b-5d71-955d-911ca3317765",
+                    "name": "Save the decision after the question",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": -50,
+                      "y": 1050
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_commondataserviceforapps",
+                        "displayName": "Microsoft Dataverse",
+                        "iconUri": "",
+                        "brandColor": "#742774",
+                        "operationName": "UpdateOnlyRecord",
+                        "operationType": "OpenApiConnection",
+                        "connectionName": "shared_commondataserviceforapps",
+                        "parameters": {
+                          "entityName": "mpk_carrequests",
+                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                          "item/mpk_status": "@if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 100000002, 100000003)",
+                          "item/mpk_decision_comments": "@body('Ask_the_approver_again')?['comments']"
+                        },
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "entityName": {
+                              "type": "string",
+                              "title": "entityName",
+                              "x-ms-property-name-alias": "entityName"
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "title": "recordId",
+                              "x-ms-property-name-alias": "recordId"
+                            },
+                            "item/mpk_status": {
+                              "type": "string",
+                              "title": "mpk_status",
+                              "x-ms-property-name-alias": "item/mpk_status"
+                            },
+                            "item/mpk_decision_comments": {
+                              "type": "string",
+                              "title": "mpk_decision_comments",
+                              "x-ms-property-name-alias": "item/mpk_decision_comments"
+                            }
+                          },
+                          "required": [
+                            "entityName",
+                            "recordId"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-e975a294-e3d8-519f-a232-005ec0a915c6",
+                    "name": "Tell the employee after the question",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": -50,
+                      "y": 1180
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_teams",
+                        "displayName": "Microsoft Teams",
+                        "iconUri": "",
+                        "brandColor": "#4B53BC",
+                        "operationName": "PostMessageToConversation",
+                        "operationType": "OpenApiConnection",
+                        "connectionName": "shared_teams",
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Chat with Flow bot",
+                          "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                          "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver_again')?['comments'], '-')}</p>"
+                        },
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "poster": {
+                              "type": "string",
+                              "title": "poster",
+                              "x-ms-property-name-alias": "poster"
+                            },
+                            "location": {
+                              "type": "string",
+                              "title": "location",
+                              "x-ms-property-name-alias": "location"
+                            },
+                            "body/recipient": {
+                              "type": "string",
+                              "title": "recipient",
+                              "x-ms-property-name-alias": "body/recipient"
+                            },
+                            "body/messageBody": {
+                              "type": "string",
+                              "title": "messageBody",
+                              "x-ms-property-name-alias": "body/messageBody"
+                            }
+                          },
+                          "required": [
+                            "poster",
+                            "location"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-1d3266c3-2db1-50fc-b42c-7bb0d8a9160f",
+                    "name": "Save the decision",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": 550,
+                      "y": 790
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_commondataserviceforapps",
+                        "displayName": "Microsoft Dataverse",
+                        "iconUri": "",
+                        "brandColor": "#742774",
+                        "operationName": "UpdateOnlyRecord",
+                        "operationType": "OpenApiConnection",
+                        "connectionName": "shared_commondataserviceforapps",
+                        "parameters": {
+                          "entityName": "mpk_carrequests",
+                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                          "item/mpk_status": "@if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 100000002, 100000003)",
+                          "item/mpk_decision_comments": "@body('Ask_the_approver')?['comments']"
+                        },
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "entityName": {
+                              "type": "string",
+                              "title": "entityName",
+                              "x-ms-property-name-alias": "entityName"
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "title": "recordId",
+                              "x-ms-property-name-alias": "recordId"
+                            },
+                            "item/mpk_status": {
+                              "type": "string",
+                              "title": "mpk_status",
+                              "x-ms-property-name-alias": "item/mpk_status"
+                            },
+                            "item/mpk_decision_comments": {
+                              "type": "string",
+                              "title": "mpk_decision_comments",
+                              "x-ms-property-name-alias": "item/mpk_decision_comments"
+                            }
+                          },
+                          "required": [
+                            "entityName",
+                            "recordId"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-1080f902-b700-51c7-b5a9-93349064138b",
+                    "name": "Tell the employee",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": 550,
+                      "y": 920
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_teams",
+                        "displayName": "Microsoft Teams",
+                        "iconUri": "",
+                        "brandColor": "#4B53BC",
+                        "operationName": "PostMessageToConversation",
+                        "operationType": "OpenApiConnection",
+                        "connectionName": "shared_teams",
+                        "parameters": {
+                          "poster": "Flow bot",
+                          "location": "Chat with Flow bot",
+                          "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                          "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver')?['comments'], '-')}</p>"
+                        },
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "poster": {
+                              "type": "string",
+                              "title": "poster",
+                              "x-ms-property-name-alias": "poster"
+                            },
+                            "location": {
+                              "type": "string",
+                              "title": "location",
+                              "x-ms-property-name-alias": "location"
+                            },
+                            "body/recipient": {
+                              "type": "string",
+                              "title": "recipient",
+                              "x-ms-property-name-alias": "body/recipient"
+                            },
+                            "body/messageBody": {
+                              "type": "string",
+                              "title": "messageBody",
+                              "x-ms-property-name-alias": "body/messageBody"
+                            }
+                          },
+                          "required": [
+                            "poster",
+                            "location"
+                          ]
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "edge-start-ac41c787-0ab5-50e5-93d2-1b81b0ce75c6-output-connector-44276c26-2a4b-5e72-946b-dee3cde73f12-input",
+                    "source": "start-ac41c787-0ab5-50e5-93d2-1b81b0ce75c6",
+                    "target": "connector-44276c26-2a4b-5e72-946b-dee3cde73f12",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-connector-44276c26-2a4b-5e72-946b-dee3cde73f12-output-connector-814dab01-1831-511e-80c0-f2bc59ce1a3b-input",
+                    "source": "connector-44276c26-2a4b-5e72-946b-dee3cde73f12",
+                    "target": "connector-814dab01-1831-511e-80c0-f2bc59ce1a3b",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-connector-814dab01-1831-511e-80c0-f2bc59ce1a3b-output-connector-ccf89683-c12b-555b-81e6-2f05047d4344-input",
+                    "source": "connector-814dab01-1831-511e-80c0-f2bc59ce1a3b",
+                    "target": "connector-ccf89683-c12b-555b-81e6-2f05047d4344",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-connector-ccf89683-c12b-555b-81e6-2f05047d4344-output-ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3-input",
+                    "source": "connector-ccf89683-c12b-555b-81e6-2f05047d4344",
+                    "target": "ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3-condition:ece2d3d3-f9d1-5a7b-993b-a6b53e5cd422-connector-06ac61cc-2134-5969-8030-f3669aedd6ec-input",
+                    "source": "ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3",
+                    "target": "connector-06ac61cc-2134-5969-8030-f3669aedd6ec",
+                    "sourceHandle": "condition:ece2d3d3-f9d1-5a7b-993b-a6b53e5cd422",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-connector-06ac61cc-2134-5969-8030-f3669aedd6ec-output-connector-f5f8df54-023f-5021-9ebb-cecc01fdcae6-input",
+                    "source": "connector-06ac61cc-2134-5969-8030-f3669aedd6ec",
+                    "target": "connector-f5f8df54-023f-5021-9ebb-cecc01fdcae6",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-connector-f5f8df54-023f-5021-9ebb-cecc01fdcae6-output-connector-8e2045b8-255b-5d71-955d-911ca3317765-input",
+                    "source": "connector-f5f8df54-023f-5021-9ebb-cecc01fdcae6",
+                    "target": "connector-8e2045b8-255b-5d71-955d-911ca3317765",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-connector-8e2045b8-255b-5d71-955d-911ca3317765-output-connector-e975a294-e3d8-519f-a232-005ec0a915c6-input",
+                    "source": "connector-8e2045b8-255b-5d71-955d-911ca3317765",
+                    "target": "connector-e975a294-e3d8-519f-a232-005ec0a915c6",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3-else-connector-1d3266c3-2db1-50fc-b42c-7bb0d8a9160f-input",
+                    "source": "ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3",
+                    "target": "connector-1d3266c3-2db1-50fc-b42c-7bb0d8a9160f",
+                    "sourceHandle": "else",
+                    "targetHandle": "input"
+                  },
+                  {
+                    "id": "edge-connector-1d3266c3-2db1-50fc-b42c-7bb0d8a9160f-output-connector-1080f902-b700-51c7-b5a9-93349064138b-input",
+                    "source": "connector-1d3266c3-2db1-50fc-b42c-7bb0d8a9160f",
+                    "target": "connector-1080f902-b700-51c7-b5a9-93349064138b",
+                    "sourceHandle": "output",
+                    "targetHandle": "input"
+                  }
+                ],
+                "connectionReferences": {
+                  "shared_commondataserviceforapps": {
+                    "api": {
+                      "name": "shared_commondataserviceforapps"
+                    },
+                    "connection": {
+                      "connectionReferenceLogicalName": "new_agent.shared_commondataserviceforapps.452693aea3c045549c4e2ed8960bf2ae"
+                    },
+                    "runtimeSource": "embedded"
+                  },
+                  "shared_advancedapprovals": {
+                    "api": {
+                      "name": "shared_advancedapprovals"
+                    },
+                    "connection": {
+                      "connectionReferenceLogicalName": "new_agent.shared_advancedapprovals.16eba165f43543e99bbe8c2cd7948675"
+                    },
+                    "runtimeSource": "embedded"
+                  },
+                  "shared_teams": {
+                    "api": {
+                      "name": "shared_teams"
+                    },
+                    "connection": {
+                      "connectionReferenceLogicalName": "new_agent.shared_teams.b3f11244e3ce4e0db7a95258fcb36b0f"
+                    },
+                    "runtimeSource": "embedded"
+                  }
+                }
+              },
+              "nodeActionMapping": {
+                "connector-44276c26-2a4b-5e72-946b-dee3cde73f12": [
+                  "Get_the_request"
+                ],
+                "connector-814dab01-1831-511e-80c0-f2bc59ce1a3b": [
+                  "Set_waiting_for_approval"
+                ],
+                "connector-ccf89683-c12b-555b-81e6-2f05047d4344": [
+                  "Ask_the_approver"
+                ],
+                "ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3": [
+                  "Question_for_the_employee"
+                ],
+                "connector-06ac61cc-2134-5969-8030-f3669aedd6ec": [
+                  "Ask_the_employee"
+                ],
+                "connector-f5f8df54-023f-5021-9ebb-cecc01fdcae6": [
+                  "Ask_the_approver_again"
+                ],
+                "connector-8e2045b8-255b-5d71-955d-911ca3317765": [
+                  "Save_the_decision_after_the_question"
+                ],
+                "connector-e975a294-e3d8-519f-a232-005ec0a915c6": [
+                  "Tell_the_employee_after_the_question"
+                ],
+                "connector-1d3266c3-2db1-50fc-b42c-7bb0d8a9160f": [
+                  "Save_the_decision"
+                ],
+                "connector-1080f902-b700-51c7-b5a9-93349064138b": [
+                  "Tell_the_employee"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "actions": {
+        "Get_the_request": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "mpk_carrequests",
+              "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+              "$expand": "owninguser($select=fullname,internalemailaddress)"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "GetItem",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "description": "Get the request",
+            "nodeId": "connector-44276c26-2a4b-5e72-946b-dee3cde73f12"
+          }
+        },
+        "Set_waiting_for_approval": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "mpk_carrequests",
+              "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+              "item/mpk_status": 100000001
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {
+            "Get_the_request": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "description": "Set waiting for approval",
+            "nodeId": "connector-814dab01-1831-511e-80c0-f2bc59ce1a3b"
+          }
+        },
+        "Ask_the_approver": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "parameters": {
+              "RequestForInformationInput/channel": "Outlook",
+              "RequestForInformationInput/title": "Company car request: @{body('Get_the_request')?['mpk_name']}",
+              "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p>",
+              "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
+              "RequestForInformationInput/input": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "title": "Decision",
+                    "description": "Approve, reject, or ask the employee a question",
+                    "type": "string",
+                    "x-ms-content-hint": "TEXT",
+                    "x-ms-dynamically-added": true,
+                    "enum": [
+                      "Approve",
+                      "Reject",
+                      "Ask a question"
+                    ]
+                  },
+                  "comments": {
+                    "title": "Comments",
+                    "description": "Comments for the employee, or your question",
+                    "type": "string",
+                    "x-ms-content-hint": "TEXT",
+                    "x-ms-dynamically-added": true
+                  }
+                },
+                "required": [
+                  "decision"
+                ]
+              }
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_advancedapprovals",
+              "operationId": "RequestForInformation",
+              "connectionName": "shared_advancedapprovals"
+            }
+          },
+          "runAfter": {
+            "Set_waiting_for_approval": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "description": "Ask the approver",
+            "nodeId": "connector-ccf89683-c12b-555b-81e6-2f05047d4344"
+          }
+        },
+        "Question_for_the_employee": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@body('Ask_the_approver')?['decision']",
+                  "Ask a question"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Ask_the_employee": {
+              "type": "OpenApiConnectionWebhook",
+              "inputs": {
+                "parameters": {
+                  "RequestForInformationInput/channel": "Outlook",
+                  "RequestForInformationInput/title": "Question about your company car request",
+                  "RequestForInformationInput/message": "<p>Your approver has a question about your request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b>:</p><p>@{body('Ask_the_approver')?['comments']}</p>",
+                  "RequestForInformationInput/assignedTo": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                  "RequestForInformationInput/input": {
+                    "type": "object",
+                    "properties": {
+                      "answer": {
+                        "title": "Answer",
+                        "description": "Your answer to the approver",
+                        "type": "string",
+                        "x-ms-content-hint": "TEXT",
+                        "x-ms-dynamically-added": true
+                      }
+                    },
+                    "required": [
+                      "answer"
+                    ]
+                  }
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_advancedapprovals",
+                  "operationId": "RequestForInformation",
+                  "connectionName": "shared_advancedapprovals"
+                }
+              },
+              "runAfter": {},
+              "metadata": {
+                "description": "Ask the employee",
+                "nodeId": "connector-06ac61cc-2134-5969-8030-f3669aedd6ec"
+              }
+            },
+            "Ask_the_approver_again": {
+              "type": "OpenApiConnectionWebhook",
+              "inputs": {
+                "parameters": {
+                  "RequestForInformationInput/channel": "Outlook",
+                  "RequestForInformationInput/title": "Company car request (answered): @{body('Get_the_request')?['mpk_name']}",
+                  "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p><p><b>Your question:</b> @{body('Ask_the_approver')?['comments']}<br><b>Employee's answer:</b> @{body('Ask_the_employee')?['answer']}</p>",
+                  "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
+                  "RequestForInformationInput/input": {
+                    "type": "object",
+                    "properties": {
+                      "decision": {
+                        "title": "Decision",
+                        "description": "Approve or reject",
+                        "type": "string",
+                        "x-ms-content-hint": "TEXT",
+                        "x-ms-dynamically-added": true,
+                        "enum": [
+                          "Approve",
+                          "Reject"
+                        ]
+                      },
+                      "comments": {
+                        "title": "Comments",
+                        "description": "Comments for the employee",
+                        "type": "string",
+                        "x-ms-content-hint": "TEXT",
+                        "x-ms-dynamically-added": true
+                      }
+                    },
+                    "required": [
+                      "decision"
+                    ]
+                  }
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_advancedapprovals",
+                  "operationId": "RequestForInformation",
+                  "connectionName": "shared_advancedapprovals"
+                }
+              },
+              "runAfter": {
+                "Ask_the_employee": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "description": "Ask the approver again",
+                "nodeId": "connector-f5f8df54-023f-5021-9ebb-cecc01fdcae6"
+              }
+            },
+            "Save_the_decision_after_the_question": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "mpk_carrequests",
+                  "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                  "item/mpk_status": "@if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 100000002, 100000003)",
+                  "item/mpk_decision_comments": "@body('Ask_the_approver_again')?['comments']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "connectionName": "shared_commondataserviceforapps"
+                }
+              },
+              "runAfter": {
+                "Ask_the_approver_again": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "description": "Save the decision after the question",
+                "nodeId": "connector-8e2045b8-255b-5d71-955d-911ca3317765"
+              }
+            },
+            "Tell_the_employee_after_the_question": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "poster": "Flow bot",
+                  "location": "Chat with Flow bot",
+                  "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                  "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver_again')?['comments'], '-')}</p>"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                  "operationId": "PostMessageToConversation",
+                  "connectionName": "shared_teams"
+                }
+              },
+              "runAfter": {
+                "Save_the_decision_after_the_question": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "description": "Tell the employee after the question",
+                "nodeId": "connector-e975a294-e3d8-519f-a232-005ec0a915c6"
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Save_the_decision": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "entityName": "mpk_carrequests",
+                    "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                    "item/mpk_status": "@if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 100000002, 100000003)",
+                    "item/mpk_decision_comments": "@body('Ask_the_approver')?['comments']"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "connectionName": "shared_commondataserviceforapps"
+                  }
+                },
+                "runAfter": {},
+                "metadata": {
+                  "description": "Save the decision",
+                  "nodeId": "connector-1d3266c3-2db1-50fc-b42c-7bb0d8a9160f"
+                }
+              },
+              "Tell_the_employee": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "parameters": {
+                    "poster": "Flow bot",
+                    "location": "Chat with Flow bot",
+                    "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                    "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver')?['comments'], '-')}</p>"
+                  },
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                    "operationId": "PostMessageToConversation",
+                    "connectionName": "shared_teams"
+                  }
+                },
+                "runAfter": {
+                  "Save_the_decision": [
+                    "Succeeded"
+                  ]
+                },
+                "metadata": {
+                  "description": "Tell the employee",
+                  "nodeId": "connector-1080f902-b700-51c7-b5a9-93349064138b"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Ask_the_approver": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "description": "Question for the employee",
+            "nodeId": "ifElse-1082d3b1-3cd0-5a81-8cd1-f27b9495f1a3"
+          }
+        }
+      },
+      "outputs": {},
+      "description": "Starts when a company car request is submitted: sets Waiting for approval, asks the approver (with one optional question to the employee), saves Approved or Rejected with comments and tells the employee in Teams.",
+      "metadata": {
+        "telemetryMetadata": {
+          "creationSource": "WorkflowDesigner",
+          "modifiedSources": "WorkflowDesigner"
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

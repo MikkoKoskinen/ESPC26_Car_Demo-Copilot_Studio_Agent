@@ -1,0 +1,3 @@
+connectionReferences:
+  - connectionReferenceLogicalName: new_agent.shared_commondataserviceforapps.452693aea3c045549c4e2ed8960bf2ae
+    connectorId: /providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps

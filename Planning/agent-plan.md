@@ -246,16 +246,20 @@ Standalone workflow on its own trigger, using the service account's connections.
 5. Human review **Request for information** to the approver (sent through Outlook):
    - Inputs: Decision (Approve / Reject / Ask a question), Comments
    - Message includes the requester, usage, selected car, price and the 45 000 EUR cap
-6. If Ask a question: Request for information to the employee with the question, then back to step 5 (Do until, at most 3 rounds)
+6. If Ask a question: Request for information to the employee with the question, then a second request to the approver with the question and answer, offering only Approve / Reject (one ask-back round)
 7. Update the row: `mpk_status` = Approved or Rejected, `mpk_decision_comments`
 8. Teams: message to the requester with the decision and comments
+
+Decision (2026-12-01): one ask-back round instead of a Do until loop of up to 3 rounds. Human review already waits for the answer, so a loop is only needed for repeated questions; one round covers T11 and keeps the canvas simple.
+
+Build status (2026-12-01, in progress): standalone workflow project `Copilot Studio/Car Approval/` (`--agent-type MCSWorkflow`), dev deployment `develop`, generated with `scripts/gen_car_approval.py`. The designer doesn't support merging branches back, so each If/Else branch ends with its own *Update a row* and Teams message; the status is set with `if(decision = 'Approve', 100000002, 100000003)`. Trigger `SubscribeWebhookTrigger` (Modified, `mpk_carrequest`, Organization, select columns `mpk_submitted_on`, filter `mpk_submitted_on ne null`); *Get a row by ID* expands `owninguser` for the requester's name and email; Human review through Outlook; Teams *Post message in a chat or channel* as Flow bot. Connection references `new_agent.shared_commondataserviceforapps.*`, `new_agent.shared_advancedapprovals.*`, `new_agent.shared_teams.*`. For now it runs on the maker's connections (the maker is also the approver), not a service account. Deployed as a draft; activation waits for the Advanced Connector Policy to allow Human review, and the trigger shape is being taken from the designer.
 
 Both workflows are written in the designer-authored shape (graph `nodes`, `edges`, `nodeActionMapping`, `metadata.nodeId`, `creationSource: WorkflowDesigner`) so they stay editable in the visual designer.
 
 **Fallbacks**
 
 - If the Dataverse trigger doesn't work in a Copilot Studio workflow: a recurrence trigger (every 5 minutes) that picks up rows with `mpk_submitted_on` set and status Draft. Don't merge into one agent-called workflow.
-- If Human review inside Do until doesn't work: one ask-back round in sequence (approver → employee → approver).
+- ~~If Human review inside Do until doesn't work: one ask-back round in sequence (approver → employee → approver).~~ Chosen as the design (see the decision above).
 
 ### 5.6 Knowledge: car policy documents
 
@@ -350,6 +354,7 @@ All cases go into Evaluate tab test sets. They're imported from CSV files in `Ev
 | Employees need their own Dataverse connection for Submit for Approval | The agent shows a Connection Required card the first time; connect pilot users in advance |
 | SharePoint knowledge still indexing or permissions not verified | Check the folder shows Ready and run a test question before release |
 | Skill and Policy 2027 drift apart | Owner named in section 10; T9 detects drift |
+| An advanced connector policy (ACP) blocks a connector the workflows need | Seen 2026-12-01: ACP blocked Human review (`shared_advancedapprovals`) at activation. An admin adds the connector to the policy; the change takes a while to apply. Check Dataverse, Human review and Teams are allowed before deploying to another environment |
 | Usage-based billing | Building, testing and evaluating use Copilot Credits; confirm the environment billing policy |
 
 ---
