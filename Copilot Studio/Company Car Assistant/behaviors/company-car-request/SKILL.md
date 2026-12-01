@@ -36,7 +36,8 @@ Eligibility is confirmed by HR before the request. Don't ask for the employee's 
    - mpk_selected_car_id, mpk_selected_car (make and model) and mpk_car_price (EUR)
      from Get company car.
    Leave out mpk_status: an empty status means Draft. Keep the record id the tool returns.
-   Then call Submit for Approval.
+   Then call Submit for Approval once, with requestId = that record id, and tell the employee
+   what it returned.
 7. If the employee changes a saved request before it is submitted, for example picks another
    car, update it with update_record: tablename mpk_carrequest, recordId = the saved record id,
    and only the changed columns. Never create a second row for the same request.

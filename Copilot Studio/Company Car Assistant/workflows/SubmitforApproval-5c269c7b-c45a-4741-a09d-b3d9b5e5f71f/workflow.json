@@ -1,0 +1,328 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        },
+        "connection": {
+          "connectionReferenceLogicalName": "mpk_companycarassistant.shared_commondataserviceforapps.b7b52ec55ea24fec9e47f312d2fb9da5"
+        },
+        "runtimeSource": "embedded"
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "title": "requestId",
+                  "type": "string",
+                  "description": "Row ID (GUID) of the saved mpk_carrequest row to submit.",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "requestId"
+              ]
+            }
+          },
+          "metadata": {
+            "associatedData": {
+              "graph": {
+                "name": "Submit for Approval",
+                "nodes": [
+                  {
+                    "id": "start-bcf15677-b604-4a11-a8bf-4861f56b5c4d",
+                    "name": "When an agent calls the flow",
+                    "type": "start",
+                    "version": 1,
+                    "position": {
+                      "x": 250,
+                      "y": 0
+                    },
+                    "data": {
+                      "config": {
+                        "triggerType": "connector",
+                        "connector": {
+                          "apiName": "Skills",
+                          "operationName": "When_an_agent_calls_the_flow",
+                          "inputs": {
+                            "schema": {
+                              "type": "object",
+                              "properties": {
+                                "requestId": {
+                                  "title": "requestId",
+                                  "type": "string",
+                                  "description": "Row ID (GUID) of the saved mpk_carrequest row to submit.",
+                                  "x-ms-content-hint": "TEXT",
+                                  "x-ms-dynamically-added": true
+                                }
+                              },
+                              "required": [
+                                "requestId"
+                              ]
+                            }
+                          },
+                          "displayName": "When an agent calls the flow",
+                          "kind": "Skills"
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {},
+                            "required": []
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 261,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "connector-b3dbd624-c698-4d7f-8375-25c9f5d4ec7d",
+                    "name": "Update a row",
+                    "type": "connector",
+                    "version": 1,
+                    "position": {
+                      "x": 600,
+                      "y": 0
+                    },
+                    "data": {
+                      "config": {
+                        "apiName": "shared_commondataserviceforapps",
+                        "displayName": "Microsoft Dataverse",
+                        "iconUri": "",
+                        "brandColor": "#742774",
+                        "operationName": "UpdateOnlyRecord",
+                        "operationType": "OpenApiConnection",
+                        "parametersSchema": {
+                          "type": "object",
+                          "properties": {
+                            "entityName": {
+                              "type": "string",
+                              "title": "Table name",
+                              "x-ms-property-name-alias": "entityName"
+                            },
+                            "recordId": {
+                              "type": "string",
+                              "title": "Row ID",
+                              "x-ms-property-name-alias": "recordId"
+                            },
+                            "item/mpk_submitted_on": {
+                              "type": "string",
+                              "format": "date-time",
+                              "title": "Submitted On",
+                              "x-ms-property-name-alias": "item/mpk_submitted_on"
+                            }
+                          },
+                          "required": [
+                            "entityName",
+                            "recordId"
+                          ]
+                        },
+                        "connectionName": "shared_commondataserviceforapps",
+                        "parameters": {
+                          "entityName": "mpk_carrequests",
+                          "recordId": "@triggerBody()?['requestId']",
+                          "item/mpk_submitted_on": "@utcNow()"
+                        }
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "properties": {}
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  },
+                  {
+                    "id": "builtinFunction-ba3af471-4bf6-419a-8417-736f4789729b",
+                    "name": "Respond to the agent",
+                    "type": "builtinFunction",
+                    "version": 1,
+                    "position": {
+                      "x": 950,
+                      "y": 0
+                    },
+                    "data": {
+                      "config": {
+                        "operationId": "response",
+                        "operationName": "response",
+                        "displayName": "Respond to the agent",
+                        "category": "request",
+                        "categoryDisplayName": "Request",
+                        "iconUri": "",
+                        "brandColor": "",
+                        "parameters": {
+                          "schema": {
+                            "type": "object",
+                            "properties": {
+                              "result": {
+                                "title": "result",
+                                "type": "string",
+                                "description": "Confirmation text for the employee.",
+                                "x-ms-content-hint": "TEXT",
+                                "x-ms-dynamically-added": true
+                              }
+                            },
+                            "additionalProperties": {}
+                          },
+                          "body": {
+                            "result": "Submitted, waiting for your manager's decision"
+                          }
+                        },
+                        "description": "Respond to the calling agent with typed outputs.",
+                        "kind": "Skills"
+                      },
+                      "outcomes": [
+                        {
+                          "id": "default",
+                          "label": "Default",
+                          "outcomeSchema": {
+                            "type": "object",
+                            "description": "Function output"
+                          }
+                        }
+                      ]
+                    },
+                    "measured": {
+                      "width": 240,
+                      "height": 66
+                    }
+                  }
+                ],
+                "edges": [
+                  {
+                    "id": "e_start-bcf15677-b604-4a11-a8bf-4861f56b5c4d__connector-b3dbd624-c698-4d7f-8375-25c9f5d4ec7d",
+                    "source": "start-bcf15677-b604-4a11-a8bf-4861f56b5c4d",
+                    "target": "connector-b3dbd624-c698-4d7f-8375-25c9f5d4ec7d"
+                  },
+                  {
+                    "id": "e_connector-b3dbd624-c698-4d7f-8375-25c9f5d4ec7d__builtinFunction-ba3af471-4bf6-419a-8417-736f4789729b",
+                    "source": "connector-b3dbd624-c698-4d7f-8375-25c9f5d4ec7d",
+                    "target": "builtinFunction-ba3af471-4bf6-419a-8417-736f4789729b"
+                  }
+                ],
+                "connectionReferences": {
+                  "shared_commondataserviceforapps": {
+                    "api": {
+                      "name": "shared_commondataserviceforapps"
+                    },
+                    "connection": {
+                      "connectionReferenceLogicalName": "mpk_companycarassistant.shared_commondataserviceforapps.b7b52ec55ea24fec9e47f312d2fb9da5"
+                    },
+                    "runtimeSource": "embedded"
+                  }
+                }
+              },
+              "nodeActionMapping": {
+                "connector-b3dbd624-c698-4d7f-8375-25c9f5d4ec7d": [
+                  "Update_a_row"
+                ],
+                "builtinFunction-ba3af471-4bf6-419a-8417-736f4789729b": [
+                  "Respond_to_the_agent"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "actions": {
+        "Update_a_row": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "entityName": "mpk_carrequests",
+              "recordId": "@triggerBody()?['requestId']",
+              "item/mpk_submitted_on": "@utcNow()"
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+              "operationId": "UpdateOnlyRecord",
+              "connectionName": "shared_commondataserviceforapps"
+            }
+          },
+          "runAfter": {},
+          "metadata": {
+            "description": "Update a row",
+            "nodeId": "connector-b3dbd624-c698-4d7f-8375-25c9f5d4ec7d"
+          }
+        },
+        "Respond_to_the_agent": {
+          "type": "Response",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "title": "result",
+                  "type": "string",
+                  "description": "Confirmation text for the employee.",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "additionalProperties": {}
+            },
+            "statusCode": 200,
+            "body": {
+              "result": "Submitted, waiting for your manager's decision"
+            }
+          },
+          "runAfter": {
+            "Update_a_row": [
+              "SUCCEEDED"
+            ]
+          },
+          "metadata": {
+            "description": "Respond to the agent",
+            "nodeId": "builtinFunction-ba3af471-4bf6-419a-8417-736f4789729b"
+          }
+        }
+      },
+      "outputs": {},
+      "description": "Marks a saved company car request as submitted by setting its submitted-on time. The Car Approval workflow then starts the manager's approval.",
+      "metadata": {
+        "telemetryMetadata": {
+          "creationSource": "WorkflowDesigner",
+          "modifiedSources": "WorkflowDesigner"
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

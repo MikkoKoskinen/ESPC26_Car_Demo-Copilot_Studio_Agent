@@ -1,0 +1,32 @@
+jsonFileName: workflows/SubmitforApproval-5c269c7b-c45a-4741-a09d-b3d9b5e5f71f/workflow.json
+workflowId: 5c269c7b-c45a-4741-a09d-b3d9b5e5f71f
+name: Submit for Approval
+type: 1
+description: Marks a saved company car request as submitted by setting its submitted-on time. The Car Approval workflow then starts the manager's approval.
+subprocess: false
+category: 5
+mode: 0
+scope: 4
+onDemand: false
+triggerOnCreate: false
+triggerOnDelete: false
+asyncAutodelete: false
+syncWorkflowLogOnFailure: false
+stateCode: 1
+statusCode: 2
+runAs: 1
+isTransacted: true
+introducedVersion: 1.0
+isCustomizable:
+  value: true
+  canBeChanged: true
+  managedPropertyLogicalName: iscustomizableanddeletable
+businessProcessType: 0
+isCustomProcessingStepAllowedForOtherPublishers:
+  value: true
+  canBeChanged: true
+  managedPropertyLogicalName: canbedeleted
+modernFlowType: 1
+primaryEntity: none
+connectionReferences:
+- mpk_companycarassistant.shared_commondataserviceforapps.b7b52ec55ea24fec9e47f312d2fb9da5

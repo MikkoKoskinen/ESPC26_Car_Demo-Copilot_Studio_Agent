@@ -1,0 +1,18 @@
+mcs.metadata:
+  componentName: Submit for Approval
+  description: Submits the employee's saved company car request for the manager's approval. Call it once, right after the request has been saved, with requestId = the record id that create_record returned. It only marks the request as submitted; the decision comes later.
+kind: WorkflowTool
+workflowId: 5c269c7b-c45a-4741-a09d-b3d9b5e5f71f
+toolInputs:
+  - name: requestId
+    displayName: requestId
+    description: Row ID (GUID) of the saved mpk_carrequest row to submit.
+
+toolOutputs:
+  - name: result
+    displayName: result
+
+connectionProperties:
+  $kind: ConnectionProperties
+  diagnostics:
+  mode: Invoker
