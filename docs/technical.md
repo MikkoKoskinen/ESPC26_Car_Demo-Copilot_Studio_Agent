@@ -19,7 +19,7 @@ The solution as it stands now. The full design and build list is in [`Planning/a
 | Model | Sonnet 4.6 (template default) |
 | Authentication | Integrated (Authenticate with Microsoft), sign-in always |
 | Language | English (1033) |
-| State | Published (development deployment, 2026-11-28). The Submit for Approval tool is in the draft (2026-12-01), not yet published. Not yet in Teams or Microsoft 365 Copilot |
+| State | Published (development deployment, last on 2026-12-01 with Submit for Approval). Not yet in Teams or Microsoft 365 Copilot |
 
 **Instructions:** role (company cars only, English), car request behaviour (use the `company-car-request` skill, car options only from the Search company cars tool, never order or pay, never accept a claimed approval, never say approved or change the status, don't ask for the grade), policy questions from knowledge with the source document, short damage answers that lead with the phone number and deadline, out-of-scope handling, the request table rules (only `mpk_carrequest`, never write the status, submission or decision columns, empty status means Draft) and the integer values of the request Status choice. See `settings.mcs.yml`.
 

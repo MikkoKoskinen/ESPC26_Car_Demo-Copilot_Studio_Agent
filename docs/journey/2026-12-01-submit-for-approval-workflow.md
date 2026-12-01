@@ -1,7 +1,7 @@
 # 2026-12-01 · Submit for Approval workflow
 
 **Goal:** B8 from [`agent-plan.md`](../../Planning/agent-plan.md). The agent calls a workflow that marks a saved car request as submitted, written as files, deployed from the CLI, and still editable in the visual designer.
-**Result:** an attached workflow and its `WorkflowTool`, deployed to the agent draft without touching the portal. In a test chat, the agent saved a request and called the workflow, and `mpk_submitted_on` was set two seconds after the save. The workflow opened in the designer. The agent isn't published with it yet. Before starting, Mikko confirmed the two open B7 checks in the portal: the Dataverse tool has only the 5 tools on, and there's no Work IQ tool.
+**Result:** an attached workflow and its `WorkflowTool`, deployed to the agent draft without touching the portal. In a test chat, the agent saved a request and called the workflow, and `mpk_submitted_on` was set two seconds after the save. The workflow opened in the designer, and the agent was then published with it. Before starting, Mikko confirmed the two open B7 checks in the portal: the Dataverse tool has only the 5 tools on, and there's no Work IQ tool.
 
 ## Tools
 
@@ -24,6 +24,8 @@
 6. **Deploy.** The `deploy-agent` sequence ran: snapshot, pull (*up-to-date*, nothing changed), then the draft deploy. It pushed 2 components and reported 0 unbound connections and `published: false`. Dataverse showed the flow with our ID and switched on. The round-trip pull rewrote the workflow files in the CLI's format (BOM, `'` as `'`, no final newline). A JSON comparison showed the content was unchanged.
 7. **Test.** Mikko ran a request in the test chat. The agent saved *MG MG4 Electric · 29900 EUR* at 18:50:17 and called the workflow, and `mpk_submitted_on` was set at 18:50:19. The designer showed the flow with its three steps.
 
+8. **Publish.** With the `publish-agent` skill: snapshot, pull (*up-to-date*), then `agent deploy --publish`. Nothing was left to push (0 components), and the agent went live at 19:04 UTC.
+
 ## Decisions
 
 - **The status stays out of this workflow.** After the test, Mikko noticed that *Update a row* doesn't set the status to *Waiting for approval*. The plan gives that step to Car Approval (B9), and the reason holds: this workflow runs with the employee's connection, and `mpk_status` is read-only for employees. Setting it here would either fail for real employees, or need employees to get write access to the column. That would also let them set *Approved* through the Dataverse MCP tool, which runs as them too. Mikko agreed, so the build stands as planned.
@@ -43,4 +45,4 @@
 
 ## Next
 
-Publish the agent so the live version calls Submit for Approval. Then B9, the Car Approval workflow, as a standalone workflow (`--agent-type MCSWorkflow`) on the service account's connections. It sets *Waiting for approval* as its first write.
+B9, the Car Approval workflow, as a standalone workflow (`--agent-type MCSWorkflow`) on the service account's connections. It sets *Waiting for approval* as its first write.
