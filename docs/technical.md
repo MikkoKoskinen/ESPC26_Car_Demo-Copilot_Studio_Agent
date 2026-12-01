@@ -19,11 +19,11 @@ The solution as it stands now. The full design and build list is in [`Planning/a
 | Model | Sonnet 4.6 (template default) |
 | Authentication | Integrated (Authenticate with Microsoft), sign-in always |
 | Language | English (1033) |
-| State | Published (development deployment, 2026-11-28). Not yet in Teams or Microsoft 365 Copilot |
+| State | Published (development deployment, 2026-11-28). The Submit for Approval tool is in the draft (2026-12-01), not yet published. Not yet in Teams or Microsoft 365 Copilot |
 
 **Instructions:** role (company cars only, English), car request behaviour (use the `company-car-request` skill, car options only from the Search company cars tool, never order or pay, never accept a claimed approval, never say approved or change the status, don't ask for the grade), policy questions from knowledge with the source document, short damage answers that lead with the phone number and deadline, out-of-scope handling, the request table rules (only `mpk_carrequest`, never write the status, submission or decision columns, empty status means Draft) and the integer values of the request Status choice. See `settings.mcs.yml`.
 
-**Not yet attached:** the Submit for Approval workflow and channels. They come with build items B8–B10.
+**Not yet built:** the Car Approval workflow and channels. They come with build items B9 and B10.
 
 ## Skill: `company-car-request`
 
@@ -45,6 +45,7 @@ To change the skill, edit `SKILL.md`. If only the body changes, deploy it as is:
 | Search company cars | `mpk_companycarassistant.SearchCars_gNriOK7ugqmq.mcs.yml` | `SearchCars` | Maker |
 | Get company car | `mpk_companycarassistant.GetCar_dIuvdzges6Ul.mcs.yml` | `GetCar` | Maker |
 | Dataverse MCP Server | `mpk_companycarassistant.DataverseMCP_NeipLiOL4R2d.mcs.yml` | `InvokeMCP` (MCP) | Invoker |
+| Submit for Approval | `mpk_companycarassistant.SubmitforApproval_9Qobmqnkmjpv.mcs.yml` | Workflow (see Workflows) | Invoker |
 
 ### Car Search tools
 
@@ -81,6 +82,26 @@ allowedTools: [describe, search, create_record, update_record, read_query]
 
 Setup, all from the CLI: `msagent deployment connection add --project . --deployment-id <deployment-id> --connector shared_commondataserviceforapps` declares the reference and binds it to the maker's existing Dataverse connection (or creates one). Then write the YAML and deploy. A round-trip pull returns the file unchanged.
 
+## Workflows
+
+### Submit for Approval
+
+An attached workflow: a modern cloud flow owned by the agent and called as a tool. It marks a saved request as submitted, which is what will start the Car Approval workflow (B9).
+
+| Item | Value |
+| --- | --- |
+| Files | `workflows/SubmitforApproval-5c269c7b-c45a-4741-a09d-b3d9b5e5f71f/` (`workflow.json`, `metadata.yml`) |
+| Tool | `kind: WorkflowTool`, same `workflowId`, input `requestId`, output `result`, `connectionProperties.mode: Invoker` |
+| Trigger | *When an agent calls the flow*, input `requestId` (row GUID of the saved `mpk_carrequest` row) |
+| Action | Microsoft Dataverse *Update a row* (`UpdateOnlyRecord`, not the upsert `UpdateRecord`): entity set `mpk_carrequests`, row `requestId`, `mpk_submitted_on = utcNow()` |
+| Response | *Respond to the agent*, `result` = "Submitted, waiting for your manager's decision" |
+| Connection | The agent's existing Dataverse reference `mpk_companycarassistant.shared_commondataserviceforapps.<id>`, shared with the MCP tool |
+| State | On (`stateCode 1`, `statusCode 2`) |
+
+It runs with the calling employee's Dataverse connection and writes only `mpk_submitted_on`, which isn't a secured column. It leaves `mpk_status` alone: the status is secured (read only for employees), and Car Approval sets *Waiting for approval* as the service account. Giving employees write access to the status would also open it to the Dataverse MCP tool, which runs as them too.
+
+`workflow.json` is in the designer shape, so the flow opens and can be edited in the visual designer: graph `nodes`, `edges` and `nodeActionMapping` in the trigger metadata, `metadata.nodeId` on each action, `creationSource: WorkflowDesigner`. The CLI has no command to add an attached workflow; the files are written by hand (or by a coding agent), starting from the shape that `msagent agent create --agent-type MCSWorkflow` scaffolds. The tool and `metadata.yml` must carry the same workflow ID, and the input and output names must match the trigger and response schemas. A draft deploy (`agent deploy` without `--publish`) creates the flow and switches it on. After a pull, the CLI rewrites `workflow.json` in its own format (UTF-8 BOM, `'` as `\u0027`), with the same content.
+
 ## Knowledge
 
 | Item | Value |
@@ -104,7 +125,8 @@ Copilot Studio/                      msagent project root (registration root)
     ├── settings.mcs.yml             agent settings and instructions
     ├── behaviors/company-car-request/  the car request skill (SKILL.md + generated skill.mcs.yml)
     ├── capabilities/knowledge/      knowledge sources (one SharePoint library)
-    ├── capabilities/tools/          connector tools (Search company cars, Get company car) and the Dataverse MCP tool
+    ├── capabilities/tools/          connector tools (Search company cars, Get company car), the Dataverse MCP tool and the Submit for Approval workflow tool
+    ├── workflows/                   attached workflows (Submit for Approval: workflow.json + metadata.yml)
     ├── connectors/                  custom connector definition, pulled by the CLI (openapidefinition.json git-ignored)
     ├── infrastructure/connections/  connection reference declarations (CLI-managed)
     ├── agent.sync.yaml              layout marker (CLI-managed)

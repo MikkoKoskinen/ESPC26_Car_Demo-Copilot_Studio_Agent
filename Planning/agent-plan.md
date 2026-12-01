@@ -216,7 +216,7 @@ Steps 6, 7 and 9 were extended on 2026-11-28 when the Car Search tools were atta
 | --- | --- |
 | Skills | `company-car-request` |
 | Tools | Dataverse MCP Server with only `describe`, `search`, `create_record`, `update_record`, `read_query` on (`McpTool` on `shared_commondataserviceforapps`, operation `InvokeMCP`, `allowedTools`, end-user credentials `Invoker` so row-level security applies); Car Search connector (`SearchCars` as *Search company cars*, `GetCar` as *Get company car*, maker credentials); Submit for Approval workflow |
-| Work IQ | Removed (added by default to new agents on this harness, with write operations on). No Work IQ tool came down in any pull of this CLI-created agent; confirm in the portal |
+| Work IQ | Removed (added by default to new agents on this harness, with write operations on). No Work IQ tool came down in any pull of this CLI-created agent; confirmed absent in the portal on 2026-12-01 |
 | Knowledge | SharePoint library *Car Policies* only; web search off |
 | Memory | Off |
 | Authentication | Authenticate with Microsoft |
@@ -232,6 +232,8 @@ Attached to the agent as a tool. Runs with the employee's connections and must r
 1. **When an agent calls the flow**: input `requestId` (row GUID)
 2. Dataverse **Update a row** on `mpk_carrequest`: `mpk_submitted_on` = `utcNow()`
 3. **Respond to the agent**: "Submitted, waiting for your manager's decision"
+
+Built (2026-12-01): operation `UpdateOnlyRecord` (*Update a row*; `UpdateRecord` is the upsert), entity set `mpk_carrequests`, output `result`, tool mode `Invoker`. It reuses the agent's Dataverse connection reference (the one the MCP tool uses), so no new binding was needed. It deliberately doesn't set `mpk_status`: employees can only read that column, and Car Approval sets *Waiting for approval*.
 
 ### 5.5 Workflow: Car Approval
 

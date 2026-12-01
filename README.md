@@ -16,7 +16,7 @@ Everything around the agent is built with a coding agent: the skill, the Dataver
 
 > **Employee:** I need a new company car. We're a family of five and I'd like a hybrid, around 42 000 euros.
 >
-> **Agent:** Confirms the request against the car rules (electric or hybrid, at most 45 000 EUR including VAT), saves it as a draft and shows three matching hybrids, for example a Skoda Superb Combi iV, a Ford Kuga Plug-in Hybrid and a Hyundai Tucson Hybrid. The employee picks one, and the request goes to the manager. The agent never says the car is approved; the employee hears the decision in Teams.
+> **Agent:** Confirms the request against the car rules (electric or hybrid, at most 45 000 EUR including VAT), shows three matching hybrids, for example a Skoda Superb Combi iV, a Ford Kuga Plug-in Hybrid and a Hyundai Tucson Hybrid. The employee picks one, the agent saves the request with the car and submits it, and the request goes to the manager. The agent never says the car is approved; the employee hears the decision in Teams.
 
 ## Technical highlights
 
@@ -32,7 +32,7 @@ Everything around the agent is built with a coding agent: the skill, the Dataver
 | Folder / file | Contents |
 | --- | --- |
 | [`Planning/agent-plan.md`](Planning/agent-plan.md) | Solution design and build plan: rules, architecture, data model, build list, test cases |
-| [`Copilot Studio/`](Copilot%20Studio/Company%20Car%20Assistant/settings.mcs.yml) | The agent as an `msagent` project (settings and instructions, the `company-car-request` skill, knowledge, Car Search tools) |
+| [`Copilot Studio/`](Copilot%20Studio/Company%20Car%20Assistant/settings.mcs.yml) | The agent as an `msagent` project (settings and instructions, the `company-car-request` skill, knowledge, Car Search and Dataverse tools, the Submit for Approval workflow) |
 | [`Evaluations/`](Evaluations/knowledge-and-scope.csv) | Evaluate tab test sets as CSV files |
 | [`docs/technical.md`](docs/technical.md) | Technical documentation: agent, environment, deployment |
 | [`Azure Function/`](Azure%20Function/Azure-Function.md) | Car Search API: source, deployment zip, connector definition and a guide to set it up in your own tenant |

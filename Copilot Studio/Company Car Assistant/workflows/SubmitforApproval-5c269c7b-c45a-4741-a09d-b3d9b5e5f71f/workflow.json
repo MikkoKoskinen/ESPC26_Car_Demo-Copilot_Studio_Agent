@@ -1,4 +1,4 @@
-{
+﻿{
   "properties": {
     "connectionReferences": {
       "shared_commondataserviceforapps": {
@@ -148,7 +148,7 @@
                         "connectionName": "shared_commondataserviceforapps",
                         "parameters": {
                           "entityName": "mpk_carrequests",
-                          "recordId": "@triggerBody()?['requestId']",
+                          "recordId": "@triggerBody()?[\u0027requestId\u0027]",
                           "item/mpk_submitted_on": "@utcNow()"
                         }
                       },
@@ -201,7 +201,7 @@
                             "additionalProperties": {}
                           },
                           "body": {
-                            "result": "Submitted, waiting for your manager's decision"
+                            "result": "Submitted, waiting for your manager\u0027s decision"
                           }
                         },
                         "description": "Respond to the calling agent with typed outputs.",
@@ -266,7 +266,7 @@
           "inputs": {
             "parameters": {
               "entityName": "mpk_carrequests",
-              "recordId": "@triggerBody()?['requestId']",
+              "recordId": "@triggerBody()?[\u0027requestId\u0027]",
               "item/mpk_submitted_on": "@utcNow()"
             },
             "host": {
@@ -300,7 +300,7 @@
             },
             "statusCode": 200,
             "body": {
-              "result": "Submitted, waiting for your manager's decision"
+              "result": "Submitted, waiting for your manager\u0027s decision"
             }
           },
           "runAfter": {
@@ -315,7 +315,7 @@
         }
       },
       "outputs": {},
-      "description": "Marks a saved company car request as submitted by setting its submitted-on time. The Car Approval workflow then starts the manager's approval.",
+      "description": "Marks a saved company car request as submitted by setting its submitted-on time. The Car Approval workflow then starts the manager\u0027s approval.",
       "metadata": {
         "telemetryMetadata": {
           "creationSource": "WorkflowDesigner",
