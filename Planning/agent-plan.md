@@ -220,7 +220,7 @@ Steps 6, 7 and 9 were extended on 2026-11-28 when the Car Search tools were atta
 | Knowledge | SharePoint library *Car Policies* only; web search off |
 | Memory | Off |
 | Authentication | Authenticate with Microsoft |
-| Channels | Teams and Microsoft 365 Copilot |
+| Channels | Teams and Microsoft 365 Copilot (`MsTeams`, `Microsoft365Copilot` in `configuration.channels`; published 2026-12-02) |
 | Sharing | Sales pilot security group |
 
 Knowledge description: *"Contoso company car policy, charging and running costs, and damage instructions. Use for questions about car benefits and rules, not for processing requests."*
@@ -315,7 +315,7 @@ Build in this order. Each item is done when its acceptance criteria pass.
 | B7 | Agent Company Car Assistant | Instructions as in 5.3; skill, tools and knowledge attached; Work IQ removed; Dataverse MCP limited to 5 tools; web search and memory off; deployed; knowledge library shows Ready |
 | B8 | Workflow Submit for Approval | Designer-shape `workflow.json`; attached to the agent as a tool; sets `mpk_submitted_on`; responds in under 100 seconds; opens in the designer |
 | B9 | Workflow Car Approval | Designer-shape `workflow.json`; service account connections bound; triggers on `mpk_submitted_on`; sets Waiting for approval; approver request sent; Approve, Reject and Ask a question paths update the row; Teams message sent; opens in the designer. **Done for the demo (2026-12-02):** maker's connections instead of a service account, only the Approve path tested (see 5.5) |
-| B10 | Channels and sharing | Published to Teams and Microsoft 365 Copilot; shared with the Sales pilot group |
+| B10 | Channels and sharing | Published to Teams and Microsoft 365 Copilot; shared with the Sales pilot group. **Channels done (2026-12-02):** `configuration.channels` in `settings.mcs.yml`, published, checked in Teams. Sharing still open |
 | B11 | Evaluation | All test cases in section 8 in the Evaluate test set; all pass, or failures are logged with the cause |
 
 Prerequisites handled outside this build: security roles, column security profile, approver source, demo users and their connections.

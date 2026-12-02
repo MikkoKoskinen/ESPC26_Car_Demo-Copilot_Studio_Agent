@@ -4,6 +4,13 @@ accessControlPolicy: GroupMembership
 authenticationMode: Integrated
 authenticationTrigger: Always
 configuration:
+  channels:
+    - id: MsTeams
+      channelId: MsTeams
+
+    - id: Microsoft365Copilot
+      channelId: Microsoft365Copilot
+
   recognizer:
     kind: CLICopilotRecognizer
 

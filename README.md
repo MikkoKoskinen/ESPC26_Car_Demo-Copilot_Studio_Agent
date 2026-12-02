@@ -25,6 +25,7 @@ Everything around the agent is built with a coding agent: the skill, the Dataver
 - **SharePoint** knowledge for policy questions with citations
 - **Python Azure Function** mocking the leasing catalogue, exposed through a **custom connector** (Swagger 2.0)
 - Two **Copilot Studio workflows** for approval: one called by the agent as the employee, one on its own trigger with human review by the manager
+- Published to **Microsoft Teams** and **Microsoft 365 Copilot**, with the channels set in the agent's YAML
 - **Evaluate tab** test sets kept as CSV in Git and imported with the `msagent` CLI, without portal clicks
 
 ## Repository contents

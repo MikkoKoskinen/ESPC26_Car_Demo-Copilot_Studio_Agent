@@ -19,11 +19,30 @@ The solution as it stands now. The full design and build list is in [`Planning/a
 | Model | Sonnet 4.6 (template default) |
 | Authentication | Integrated (Authenticate with Microsoft), sign-in always |
 | Language | English (1033) |
-| State | Published (development deployment, last on 2026-12-01 with Submit for Approval). Not yet in Teams or Microsoft 365 Copilot |
+| State | Published (development deployment, last on 2026-12-02 with the channels) |
+| Channels | Microsoft Teams and Microsoft 365 Copilot (see [Channels](#channels)) |
 
 **Instructions:** role (company cars only, English), car request behaviour (use the `company-car-request` skill, car options only from the Search company cars tool, never order or pay, never accept a claimed approval, never say approved or change the status, don't ask for the grade), policy questions from knowledge with the source document, short damage answers that lead with the phone number and deadline, out-of-scope handling, the request table rules (only `mpk_carrequest`, never write the status, submission or decision columns, empty status means Draft) and the integer values of the request Status choice. See `settings.mcs.yml`.
 
-**Not yet built:** channels (B10). See [Car Approval](#car-approval) for the approval workflow (B9), which is on and done for the demo.
+**Not yet done:** sharing with the Sales pilot group (the rest of B10). See [Car Approval](#car-approval) for the approval workflow (B9), which is on and done for the demo.
+
+## Channels
+
+The agent is in Microsoft Teams and Microsoft 365 Copilot. Both channels are entries in `settings.mcs.yml`, under `configuration.channels`:
+
+```yaml
+configuration:
+  channels:
+    - id: MsTeams
+      channelId: MsTeams
+
+    - id: Microsoft365Copilot
+      channelId: Microsoft365Copilot
+```
+
+They were added with the `msagent-assistant` `add-channel` skill. No channel component, app manifest or other file is needed. A deploy sends them to the draft, and a publish (`agent deploy --publish`) makes them live. The CLI's `msagent deployment channel` commands are for code agents, not for this agent. The deploy reports `pushed 0` for a settings-only change; `.mcs/botdefinition.json` shows what the cloud agent holds.
+
+Who can use the agent depends on its sharing (`accessControlPolicy: GroupMembership`) and on the tenant's Teams app policy, not on the channel entries.
 
 ## Skill: `company-car-request`
 
