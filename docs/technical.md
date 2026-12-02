@@ -23,7 +23,7 @@ The solution as it stands now. The full design and build list is in [`Planning/a
 
 **Instructions:** role (company cars only, English), car request behaviour (use the `company-car-request` skill, car options only from the Search company cars tool, never order or pay, never accept a claimed approval, never say approved or change the status, don't ask for the grade), policy questions from knowledge with the source document, short damage answers that lead with the phone number and deadline, out-of-scope handling, the request table rules (only `mpk_carrequest`, never write the status, submission or decision columns, empty status means Draft) and the integer values of the request Status choice. See `settings.mcs.yml`.
 
-**Not yet built:** channels (B10). The Car Approval workflow (B9) is deployed as a draft but not yet switched on; see [Car Approval](#car-approval-in-progress).
+**Not yet built:** channels (B10). See [Car Approval](#car-approval) for the approval workflow (B9), which is on and done for the demo.
 
 ## Skill: `company-car-request`
 
@@ -86,7 +86,7 @@ Setup, all from the CLI: `msagent deployment connection add --project . --deploy
 
 ### Submit for Approval
 
-An attached workflow: a modern cloud flow owned by the agent and called as a tool. It marks a saved request as submitted, which is what will start the Car Approval workflow (B9).
+An attached workflow: a modern cloud flow owned by the agent and called as a tool. It marks a saved request as submitted, which starts the Car Approval workflow (B9).
 
 | Item | Value |
 | --- | --- |
@@ -102,7 +102,7 @@ It runs with the calling employee's Dataverse connection and writes only `mpk_su
 
 `workflow.json` is in the designer shape, so the flow opens and can be edited in the visual designer: graph `nodes`, `edges` and `nodeActionMapping` in the trigger metadata, `metadata.nodeId` on each action, `creationSource: WorkflowDesigner`. The CLI has no command to add an attached workflow; the files are written by hand (or by a coding agent), starting from the shape that `msagent agent create --agent-type MCSWorkflow` scaffolds. The tool and `metadata.yml` must carry the same workflow ID, and the input and output names must match the trigger and response schemas. A draft deploy (`agent deploy` without `--publish`) creates the flow and switches it on. After a pull, the CLI rewrites `workflow.json` in its own format (UTF-8 BOM, `'` as `\u0027`), with the same content.
 
-### Car Approval (in progress)
+### Car Approval
 
 A standalone workflow: its own `msagent` project (`--agent-type MCSWorkflow`), not a component of the agent. It starts when Submit for Approval sets `mpk_submitted_on` and runs the manager's decision.
 
@@ -117,9 +117,14 @@ A standalone workflow: its own `msagent` project (`--agent-type MCSWorkflow`), n
 | Save | *Update a row* (`UpdateOnlyRecord`): `mpk_status` = `if(decision = 'Approve', 100000002, 100000003)`, `mpk_decision_comments` |
 | Notify | Teams *Post message in a chat or channel* (`PostMessageToConversation`), Flow bot chat with the requester |
 | Connections | `new_agent.shared_commondataserviceforapps.*` (bound to the maker's existing Dataverse connection), `new_agent.shared_advancedapprovals.*`, `new_agent.shared_teams.*`, declared with `msagent deployment connection add` |
-| State | Draft. Activation needs the environment's advanced connector policy to allow Human review (`shared_advancedapprovals`) |
+| Approver | A fixed address in both approver requests (`RequestForInformationInput/assignedTo`). The committed file holds a placeholder; the real address is set only in the environment |
+| State | On. Tested end to end on the Approve path on 2026-12-02: submit from the agent → Waiting for approval → approver request in Outlook → Approved with comments → Teams message to the requester. The Reject and Ask a question branches are built but not tested (not needed for the demo) |
 
-Each If/Else branch ends with its own save and Teams message, because the designer doesn't merge branches back. There's one ask-back round: a second request to the approver offers only Approve or Reject. For now the workflow runs on the maker's connections, and the maker is also the approver; the plan's service account is the target for production.
+Each If/Else branch ends with its own save and Teams message, because the designer doesn't merge branches back. There's one ask-back round: a second request to the approver offers only Approve or Reject. The demo runs the workflow on the maker's connections, and the maker is also the approver. A production version would use a service account's connections, so that decisions aren't written as a person.
+
+The workflow needs the environment's advanced connector policy to allow Dataverse, Human review (`shared_advancedapprovals`) and Teams; until Human review was allowed, activation failed.
+
+**Designer and CLI versions.** The published, running version is the generated definition: a pull returns it unchanged apart from the CLI's formatting. The designer couldn't show the generated trigger (empty change type, table and scope), but the trigger runs as written. A hand fix of the trigger in the designer is kept there as a separate unpublished draft, which a pull doesn't bring down. **Don't deploy Car Approval from the CLI:** a deploy replaces the workflow by ID, so it would put the approver placeholder back and overwrite the designer draft. Change it in the designer, publish, then pull (`msagent agent pull --project . --agent-id <workflow-agent-id> --deployment-name develop`, with `--overwrite` if local edits block the pull), and put the placeholder back before committing.
 
 Setup, from `Copilot Studio/`:
 
@@ -163,7 +168,7 @@ Copilot Studio/                      msagent project root (registration root)
     ├── infrastructure/connections/  connection reference declarations (CLI-managed)
     ├── agent.sync.yaml              layout marker (CLI-managed)
     └── .mcs/                        local sync state and connection cache (git-ignored, CLI-managed)
-└── Car Approval/                    standalone workflow project (in progress)
+└── Car Approval/                    standalone workflow project
     ├── workflows/                   Car Approval: workflow.json + metadata.yml
     ├── infrastructure/connections/  connection reference declarations (CLI-managed)
     ├── agent.sync.yaml              layout marker (CLI-managed)

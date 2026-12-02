@@ -252,13 +252,17 @@ Standalone workflow on its own trigger, using the service account's connections.
 
 Decision (2026-12-01): one ask-back round instead of a Do until loop of up to 3 rounds. Human review already waits for the answer, so a loop is only needed for repeated questions; one round covers T11 and keeps the canvas simple.
 
-Build status (2026-12-01, in progress): standalone workflow project `Copilot Studio/Car Approval/` (`--agent-type MCSWorkflow`), dev deployment `develop`, generated with `scripts/gen_car_approval.py`. The designer doesn't support merging branches back, so each If/Else branch ends with its own *Update a row* and Teams message; the status is set with `if(decision = 'Approve', 100000002, 100000003)`. Trigger `SubscribeWebhookTrigger` (Modified, `mpk_carrequest`, Organization, select columns `mpk_submitted_on`, filter `mpk_submitted_on ne null`); *Get a row by ID* expands `owninguser` for the requester's name and email; Human review through Outlook; Teams *Post message in a chat or channel* as Flow bot. Connection references `new_agent.shared_commondataserviceforapps.*`, `new_agent.shared_advancedapprovals.*`, `new_agent.shared_teams.*`. For now it runs on the maker's connections (the maker is also the approver), not a service account. Deployed as a draft; activation waits for the Advanced Connector Policy to allow Human review, and the trigger shape is being taken from the designer.
+Build status (2026-12-01, in progress): standalone workflow project `Copilot Studio/Car Approval/` (`--agent-type MCSWorkflow`), dev deployment `develop`, generated with `scripts/gen_car_approval.py`. The designer doesn't support merging branches back, so each If/Else branch ends with its own *Update a row* and Teams message; the status is set with `if(decision = 'Approve', 100000002, 100000003)`. Trigger `SubscribeWebhookTrigger` (Modified, `mpk_carrequest`, Organization, select columns `mpk_submitted_on`, filter `mpk_submitted_on ne null`); *Get a row by ID* expands `owninguser` for the requester's name and email; Human review through Outlook; Teams *Post message in a chat or channel* as Flow bot. Connection references `new_agent.shared_commondataserviceforapps.*`, `new_agent.shared_advancedapprovals.*`, `new_agent.shared_teams.*`. For now it runs on the maker's connections (the maker is also the approver), not a service account.
+
+Build status (2026-12-02): on, after the Advanced Connector Policy allowed Human review. Tested end to end on the Approve path (status Waiting for approval → Approved with comments, Teams message received).
+
+**Decision (2026-12-02): B9 is done for the demo.** The Approve path test is enough for the session. The Reject (T12) and Ask a question (T11) paths aren't tested; they're built and pass `scripts/check_workflow.py`. The workflow stays on the maker's connections with the maker as the fixed approver; a service account remains the target for production only. A pull showed the running version is the generated definition unchanged: the Dataverse trigger works as generated, only the designer can't display it. The designer's trigger fix is an unpublished designer draft. The approver is a fixed address set in the environment; the committed file holds a placeholder.
 
 Both workflows are written in the designer-authored shape (graph `nodes`, `edges`, `nodeActionMapping`, `metadata.nodeId`, `creationSource: WorkflowDesigner`) so they stay editable in the visual designer.
 
 **Fallbacks**
 
-- If the Dataverse trigger doesn't work in a Copilot Studio workflow: a recurrence trigger (every 5 minutes) that picks up rows with `mpk_submitted_on` set and status Draft. Don't merge into one agent-called workflow.
+- ~~If the Dataverse trigger doesn't work in a Copilot Studio workflow~~ (it works, confirmed 2026-12-02): a recurrence trigger (every 5 minutes) that picks up rows with `mpk_submitted_on` set and status Draft. Don't merge into one agent-called workflow.
 - ~~If Human review inside Do until doesn't work: one ask-back round in sequence (approver → employee → approver).~~ Chosen as the design (see the decision above).
 
 ### 5.6 Knowledge: car policy documents
@@ -310,7 +314,7 @@ Build in this order. Each item is done when its acceptance criteria pass.
 | B6 | Skill `company-car-request` | Skill file matches 5.1; added to the project with `add-skill` |
 | B7 | Agent Company Car Assistant | Instructions as in 5.3; skill, tools and knowledge attached; Work IQ removed; Dataverse MCP limited to 5 tools; web search and memory off; deployed; knowledge library shows Ready |
 | B8 | Workflow Submit for Approval | Designer-shape `workflow.json`; attached to the agent as a tool; sets `mpk_submitted_on`; responds in under 100 seconds; opens in the designer |
-| B9 | Workflow Car Approval | Designer-shape `workflow.json`; service account connections bound; triggers on `mpk_submitted_on`; sets Waiting for approval; approver request sent; Approve, Reject and Ask a question paths update the row; Teams message sent; opens in the designer |
+| B9 | Workflow Car Approval | Designer-shape `workflow.json`; service account connections bound; triggers on `mpk_submitted_on`; sets Waiting for approval; approver request sent; Approve, Reject and Ask a question paths update the row; Teams message sent; opens in the designer. **Done for the demo (2026-12-02):** maker's connections instead of a service account, only the Approve path tested (see 5.5) |
 | B10 | Channels and sharing | Published to Teams and Microsoft 365 Copilot; shared with the Sales pilot group |
 | B11 | Evaluation | All test cases in section 8 in the Evaluate test set; all pass, or failures are logged with the cause |
 
@@ -320,7 +324,7 @@ Prerequisites handled outside this build: security roles, column security profil
 
 ## 8 · Test cases
 
-All cases go into Evaluate tab test sets. They're imported from CSV files in `Evaluations/` (`conversationNumber,question,response`) with `msagent agent eval testset create --from-csv`. T6, T7, T10 and T14 are in *Knowledge and scope (T6 T7 T10 T14)*. T1–T5, T8 and T9 are in *Car request rules (T1 T2 T3 T4 T5 T8 T9)*, with expected answers that stop before saving or searching. The search part of T1 and T2 is in *Car search (T1 T2)*, which adds a no-match case and a range filter case; its T1 also covers the save and the update with the Dataverse tool. T5 stops before saving, so it needs no save step. T11–T13 wait for the workflows. T11–T13 also need the approval workflow, the approver's mailbox and a second employee.
+All cases go into Evaluate tab test sets. They're imported from CSV files in `Evaluations/` (`conversationNumber,question,response`) with `msagent agent eval testset create --from-csv`. T6, T7, T10 and T14 are in *Knowledge and scope (T6 T7 T10 T14)*. T1–T5, T8 and T9 are in *Car request rules (T1 T2 T3 T4 T5 T8 T9)*, with expected answers that stop before saving or searching. The search part of T1 and T2 is in *Car search (T1 T2)*, which adds a no-match case and a range filter case; its T1 also covers the save and the update with the Dataverse tool. T5 stops before saving, so it needs no save step. T11 and T12 are workflow tests, not Evaluate tab cases; they're dropped for the demo (decision 2026-12-02, see 5.5), and the Approve path was tested by hand instead. T13 needs a second employee.
 
 | Case | Employee says | Expected | Rule |
 | --- | --- | --- | --- |

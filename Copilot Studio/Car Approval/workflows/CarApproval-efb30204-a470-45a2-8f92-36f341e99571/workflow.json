@@ -128,7 +128,7 @@
                         "connectionName": "shared_commondataserviceforapps",
                         "parameters": {
                           "entityName": "mpk_carrequests",
-                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                          "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
                           "$expand": "owninguser($select=fullname,internalemailaddress)"
                         },
                         "parametersSchema": {
@@ -192,7 +192,7 @@
                         "connectionName": "shared_commondataserviceforapps",
                         "parameters": {
                           "entityName": "mpk_carrequests",
-                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+                          "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
                           "item/mpk_status": 100000001
                         },
                         "parametersSchema": {
@@ -256,8 +256,8 @@
                         "connectionName": "shared_advancedapprovals",
                         "parameters": {
                           "RequestForInformationInput/channel": "Outlook",
-                          "RequestForInformationInput/title": "Company car request: @{body('Get_the_request')?['mpk_name']}",
-                          "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p>",
+                          "RequestForInformationInput/title": "Company car request: @{body(\u0027Get_the_request\u0027)?[\u0027mpk_name\u0027]}",
+                          "RequestForInformationInput/message": "\u003Cp\u003E\u003Cb\u003ERequester:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027fullname\u0027]}\u003Cbr\u003E\u003Cb\u003EWhat the car is for:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_usage\u0027]}\u003Cbr\u003E\u003Cb\u003ESelected car:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003Cbr\u003E\u003Cb\u003EPrice:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_car_price\u0027]} EUR\u003Cbr\u003E\u003Cb\u003ESeats / fuel:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_seats\u0027]} / @{body(\u0027Get_the_request\u0027)?[\u0027mpk_fuel_type\u0027]}\u003C/p\u003E\u003Cp\u003ECompany policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.\u003C/p\u003E",
                           "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
                           "RequestForInformationInput/input": {
                             "type": "object",
@@ -422,7 +422,7 @@
                           {
                             "id": "ece2d3d3-f9d1-5a7b-993b-a6b53e5cd422",
                             "name": "If",
-                            "expression": "{\n  \"and\": [\n    {\n      \"equals\": [\n        \"@body('Ask_the_approver')?['decision']\",\n        \"Ask a question\"\n      ]\n    }\n  ]\n}"
+                            "expression": "{\n  \u0022and\u0022: [\n    {\n      \u0022equals\u0022: [\n        \u0022@body(\u0027Ask_the_approver\u0027)?[\u0027decision\u0027]\u0022,\n        \u0022Ask a question\u0022\n      ]\n    }\n  ]\n}"
                           }
                         ]
                       },
@@ -463,8 +463,8 @@
                         "parameters": {
                           "RequestForInformationInput/channel": "Outlook",
                           "RequestForInformationInput/title": "Question about your company car request",
-                          "RequestForInformationInput/message": "<p>Your approver has a question about your request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b>:</p><p>@{body('Ask_the_approver')?['comments']}</p>",
-                          "RequestForInformationInput/assignedTo": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                          "RequestForInformationInput/message": "\u003Cp\u003EYour approver has a question about your request for \u003Cb\u003E@{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003C/b\u003E:\u003C/p\u003E\u003Cp\u003E@{body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027]}\u003C/p\u003E",
+                          "RequestForInformationInput/assignedTo": "@{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027internalemailaddress\u0027]}",
                           "RequestForInformationInput/input": {
                             "type": "object",
                             "properties": {
@@ -609,8 +609,8 @@
                         "connectionName": "shared_advancedapprovals",
                         "parameters": {
                           "RequestForInformationInput/channel": "Outlook",
-                          "RequestForInformationInput/title": "Company car request (answered): @{body('Get_the_request')?['mpk_name']}",
-                          "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p><p><b>Your question:</b> @{body('Ask_the_approver')?['comments']}<br><b>Employee's answer:</b> @{body('Ask_the_employee')?['answer']}</p>",
+                          "RequestForInformationInput/title": "Company car request (answered): @{body(\u0027Get_the_request\u0027)?[\u0027mpk_name\u0027]}",
+                          "RequestForInformationInput/message": "\u003Cp\u003E\u003Cb\u003ERequester:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027fullname\u0027]}\u003Cbr\u003E\u003Cb\u003EWhat the car is for:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_usage\u0027]}\u003Cbr\u003E\u003Cb\u003ESelected car:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003Cbr\u003E\u003Cb\u003EPrice:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_car_price\u0027]} EUR\u003Cbr\u003E\u003Cb\u003ESeats / fuel:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_seats\u0027]} / @{body(\u0027Get_the_request\u0027)?[\u0027mpk_fuel_type\u0027]}\u003C/p\u003E\u003Cp\u003ECompany policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.\u003C/p\u003E\u003Cp\u003E\u003Cb\u003EYour question:\u003C/b\u003E @{body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027]}\u003Cbr\u003E\u003Cb\u003EEmployee\u0027s answer:\u003C/b\u003E @{body(\u0027Ask_the_employee\u0027)?[\u0027answer\u0027]}\u003C/p\u003E",
                           "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
                           "RequestForInformationInput/input": {
                             "type": "object",
@@ -778,9 +778,9 @@
                         "connectionName": "shared_commondataserviceforapps",
                         "parameters": {
                           "entityName": "mpk_carrequests",
-                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
-                          "item/mpk_status": "@if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 100000002, 100000003)",
-                          "item/mpk_decision_comments": "@body('Ask_the_approver_again')?['comments']"
+                          "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
+                          "item/mpk_status": "@if(equals(body(\u0027Ask_the_approver_again\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), 100000002, 100000003)",
+                          "item/mpk_decision_comments": "@body(\u0027Ask_the_approver_again\u0027)?[\u0027comments\u0027]"
                         },
                         "parametersSchema": {
                           "type": "object",
@@ -849,8 +849,8 @@
                         "parameters": {
                           "poster": "Flow bot",
                           "location": "Chat with Flow bot",
-                          "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
-                          "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver_again')?['comments'], '-')}</p>"
+                          "body/recipient": "@{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027internalemailaddress\u0027]}",
+                          "body/messageBody": "\u003Cp\u003EYour company car request for \u003Cb\u003E@{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003C/b\u003E was \u003Cb\u003E@{if(equals(body(\u0027Ask_the_approver_again\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), \u0027approved\u0027, \u0027rejected\u0027)}\u003C/b\u003E.\u003C/p\u003E\u003Cp\u003EComments: @{coalesce(body(\u0027Ask_the_approver_again\u0027)?[\u0027comments\u0027], \u0027-\u0027)}\u003C/p\u003E"
                         },
                         "parametersSchema": {
                           "type": "object",
@@ -918,9 +918,9 @@
                         "connectionName": "shared_commondataserviceforapps",
                         "parameters": {
                           "entityName": "mpk_carrequests",
-                          "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
-                          "item/mpk_status": "@if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 100000002, 100000003)",
-                          "item/mpk_decision_comments": "@body('Ask_the_approver')?['comments']"
+                          "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
+                          "item/mpk_status": "@if(equals(body(\u0027Ask_the_approver\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), 100000002, 100000003)",
+                          "item/mpk_decision_comments": "@body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027]"
                         },
                         "parametersSchema": {
                           "type": "object",
@@ -989,8 +989,8 @@
                         "parameters": {
                           "poster": "Flow bot",
                           "location": "Chat with Flow bot",
-                          "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
-                          "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver')?['comments'], '-')}</p>"
+                          "body/recipient": "@{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027internalemailaddress\u0027]}",
+                          "body/messageBody": "\u003Cp\u003EYour company car request for \u003Cb\u003E@{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003C/b\u003E was \u003Cb\u003E@{if(equals(body(\u0027Ask_the_approver\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), \u0027approved\u0027, \u0027rejected\u0027)}\u003C/b\u003E.\u003C/p\u003E\u003Cp\u003EComments: @{coalesce(body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027], \u0027-\u0027)}\u003C/p\u003E"
                         },
                         "parametersSchema": {
                           "type": "object",
@@ -1183,7 +1183,7 @@
           "inputs": {
             "parameters": {
               "entityName": "mpk_carrequests",
-              "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+              "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
               "$expand": "owninguser($select=fullname,internalemailaddress)"
             },
             "host": {
@@ -1203,7 +1203,7 @@
           "inputs": {
             "parameters": {
               "entityName": "mpk_carrequests",
-              "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
+              "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
               "item/mpk_status": 100000001
             },
             "host": {
@@ -1227,8 +1227,8 @@
           "inputs": {
             "parameters": {
               "RequestForInformationInput/channel": "Outlook",
-              "RequestForInformationInput/title": "Company car request: @{body('Get_the_request')?['mpk_name']}",
-              "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p>",
+              "RequestForInformationInput/title": "Company car request: @{body(\u0027Get_the_request\u0027)?[\u0027mpk_name\u0027]}",
+              "RequestForInformationInput/message": "\u003Cp\u003E\u003Cb\u003ERequester:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027fullname\u0027]}\u003Cbr\u003E\u003Cb\u003EWhat the car is for:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_usage\u0027]}\u003Cbr\u003E\u003Cb\u003ESelected car:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003Cbr\u003E\u003Cb\u003EPrice:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_car_price\u0027]} EUR\u003Cbr\u003E\u003Cb\u003ESeats / fuel:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_seats\u0027]} / @{body(\u0027Get_the_request\u0027)?[\u0027mpk_fuel_type\u0027]}\u003C/p\u003E\u003Cp\u003ECompany policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.\u003C/p\u003E",
               "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
               "RequestForInformationInput/input": {
                 "type": "object",
@@ -1280,7 +1280,7 @@
             "and": [
               {
                 "equals": [
-                  "@body('Ask_the_approver')?['decision']",
+                  "@body(\u0027Ask_the_approver\u0027)?[\u0027decision\u0027]",
                   "Ask a question"
                 ]
               }
@@ -1293,8 +1293,8 @@
                 "parameters": {
                   "RequestForInformationInput/channel": "Outlook",
                   "RequestForInformationInput/title": "Question about your company car request",
-                  "RequestForInformationInput/message": "<p>Your approver has a question about your request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b>:</p><p>@{body('Ask_the_approver')?['comments']}</p>",
-                  "RequestForInformationInput/assignedTo": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
+                  "RequestForInformationInput/message": "\u003Cp\u003EYour approver has a question about your request for \u003Cb\u003E@{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003C/b\u003E:\u003C/p\u003E\u003Cp\u003E@{body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027]}\u003C/p\u003E",
+                  "RequestForInformationInput/assignedTo": "@{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027internalemailaddress\u0027]}",
                   "RequestForInformationInput/input": {
                     "type": "object",
                     "properties": {
@@ -1328,8 +1328,8 @@
               "inputs": {
                 "parameters": {
                   "RequestForInformationInput/channel": "Outlook",
-                  "RequestForInformationInput/title": "Company car request (answered): @{body('Get_the_request')?['mpk_name']}",
-                  "RequestForInformationInput/message": "<p><b>Requester:</b> @{body('Get_the_request')?['owninguser']?['fullname']}<br><b>What the car is for:</b> @{body('Get_the_request')?['mpk_usage']}<br><b>Selected car:</b> @{body('Get_the_request')?['mpk_selected_car']}<br><b>Price:</b> @{body('Get_the_request')?['mpk_car_price']} EUR<br><b>Seats / fuel:</b> @{body('Get_the_request')?['mpk_seats']} / @{body('Get_the_request')?['mpk_fuel_type']}</p><p>Company policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.</p><p><b>Your question:</b> @{body('Ask_the_approver')?['comments']}<br><b>Employee's answer:</b> @{body('Ask_the_employee')?['answer']}</p>",
+                  "RequestForInformationInput/title": "Company car request (answered): @{body(\u0027Get_the_request\u0027)?[\u0027mpk_name\u0027]}",
+                  "RequestForInformationInput/message": "\u003Cp\u003E\u003Cb\u003ERequester:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027fullname\u0027]}\u003Cbr\u003E\u003Cb\u003EWhat the car is for:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_usage\u0027]}\u003Cbr\u003E\u003Cb\u003ESelected car:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003Cbr\u003E\u003Cb\u003EPrice:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_car_price\u0027]} EUR\u003Cbr\u003E\u003Cb\u003ESeats / fuel:\u003C/b\u003E @{body(\u0027Get_the_request\u0027)?[\u0027mpk_seats\u0027]} / @{body(\u0027Get_the_request\u0027)?[\u0027mpk_fuel_type\u0027]}\u003C/p\u003E\u003Cp\u003ECompany policy: the price cap is 45 000 EUR including VAT, electric or hybrid only.\u003C/p\u003E\u003Cp\u003E\u003Cb\u003EYour question:\u003C/b\u003E @{body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027]}\u003Cbr\u003E\u003Cb\u003EEmployee\u0027s answer:\u003C/b\u003E @{body(\u0027Ask_the_employee\u0027)?[\u0027answer\u0027]}\u003C/p\u003E",
                   "RequestForInformationInput/assignedTo": "mikko@development.samlpe",
                   "RequestForInformationInput/input": {
                     "type": "object",
@@ -1379,9 +1379,9 @@
               "inputs": {
                 "parameters": {
                   "entityName": "mpk_carrequests",
-                  "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
-                  "item/mpk_status": "@if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 100000002, 100000003)",
-                  "item/mpk_decision_comments": "@body('Ask_the_approver_again')?['comments']"
+                  "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
+                  "item/mpk_status": "@if(equals(body(\u0027Ask_the_approver_again\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), 100000002, 100000003)",
+                  "item/mpk_decision_comments": "@body(\u0027Ask_the_approver_again\u0027)?[\u0027comments\u0027]"
                 },
                 "host": {
                   "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
@@ -1405,8 +1405,8 @@
                 "parameters": {
                   "poster": "Flow bot",
                   "location": "Chat with Flow bot",
-                  "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
-                  "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver_again')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver_again')?['comments'], '-')}</p>"
+                  "body/recipient": "@{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027internalemailaddress\u0027]}",
+                  "body/messageBody": "\u003Cp\u003EYour company car request for \u003Cb\u003E@{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003C/b\u003E was \u003Cb\u003E@{if(equals(body(\u0027Ask_the_approver_again\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), \u0027approved\u0027, \u0027rejected\u0027)}\u003C/b\u003E.\u003C/p\u003E\u003Cp\u003EComments: @{coalesce(body(\u0027Ask_the_approver_again\u0027)?[\u0027comments\u0027], \u0027-\u0027)}\u003C/p\u003E"
                 },
                 "host": {
                   "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
@@ -1432,9 +1432,9 @@
                 "inputs": {
                   "parameters": {
                     "entityName": "mpk_carrequests",
-                    "recordId": "@triggerOutputs()?['body/mpk_carrequestid']",
-                    "item/mpk_status": "@if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 100000002, 100000003)",
-                    "item/mpk_decision_comments": "@body('Ask_the_approver')?['comments']"
+                    "recordId": "@triggerOutputs()?[\u0027body/mpk_carrequestid\u0027]",
+                    "item/mpk_status": "@if(equals(body(\u0027Ask_the_approver\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), 100000002, 100000003)",
+                    "item/mpk_decision_comments": "@body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027]"
                   },
                   "host": {
                     "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
@@ -1454,8 +1454,8 @@
                   "parameters": {
                     "poster": "Flow bot",
                     "location": "Chat with Flow bot",
-                    "body/recipient": "@{body('Get_the_request')?['owninguser']?['internalemailaddress']}",
-                    "body/messageBody": "<p>Your company car request for <b>@{body('Get_the_request')?['mpk_selected_car']}</b> was <b>@{if(equals(body('Ask_the_approver')?['decision'], 'Approve'), 'approved', 'rejected')}</b>.</p><p>Comments: @{coalesce(body('Ask_the_approver')?['comments'], '-')}</p>"
+                    "body/recipient": "@{body(\u0027Get_the_request\u0027)?[\u0027owninguser\u0027]?[\u0027internalemailaddress\u0027]}",
+                    "body/messageBody": "\u003Cp\u003EYour company car request for \u003Cb\u003E@{body(\u0027Get_the_request\u0027)?[\u0027mpk_selected_car\u0027]}\u003C/b\u003E was \u003Cb\u003E@{if(equals(body(\u0027Ask_the_approver\u0027)?[\u0027decision\u0027], \u0027Approve\u0027), \u0027approved\u0027, \u0027rejected\u0027)}\u003C/b\u003E.\u003C/p\u003E\u003Cp\u003EComments: @{coalesce(body(\u0027Ask_the_approver\u0027)?[\u0027comments\u0027], \u0027-\u0027)}\u003C/p\u003E"
                   },
                   "host": {
                     "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",

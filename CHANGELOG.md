@@ -2,6 +2,10 @@
 
 Meaningful functional changes to the Company Car Assistant solution.
 
+## 2026-12-02
+
+- **Workflow:** *Car Approval* is on. When a request is submitted, it sets *Waiting for approval*, sends the approver a Human review request in Outlook (Approve, Reject or Ask a question, with comments), saves the decision and comments to the request and tells the employee in a Teams message from Flow bot. One ask-back round: if the approver asks a question, the employee answers it and the approver then approves or rejects. Tested end to end on the Approve path. For the demo it runs on the maker's connections, with a fixed approver.
+
 ## 2026-12-01
 
 - **Workflow:** *Submit for Approval* attached to the agent as a tool. Called with the saved request's row ID, it sets `mpk_submitted_on` with the employee's own Dataverse connection and replies "Submitted, waiting for your manager's decision". It doesn't change the status; the Car Approval workflow will set *Waiting for approval*. Built in the designer shape, so it can be edited in the visual designer.

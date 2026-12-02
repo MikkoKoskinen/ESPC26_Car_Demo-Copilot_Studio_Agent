@@ -2,7 +2,7 @@ jsonFileName: workflows/CarApproval-efb30204-a470-45a2-8f92-36f341e99571/workflo
 workflowId: efb30204-a470-45a2-8f92-36f341e99571
 name: Car Approval
 type: 1
-description: "Starts when a company car request is submitted: sets Waiting for approval, asks the approver (with one optional question to the employee), saves Approved or Rejected with comments and tells the employee in Teams."
+description: 'Starts when a company car request is submitted: sets Waiting for approval, asks the approver (with one optional question to the employee), saves Approved or Rejected with comments and tells the employee in Teams.'
 subprocess: false
 category: 5
 mode: 0
@@ -12,8 +12,8 @@ triggerOnCreate: false
 triggerOnDelete: false
 asyncAutodelete: false
 syncWorkflowLogOnFailure: false
-stateCode: 1
-statusCode: 2
+stateCode: 0
+statusCode: 1
 runAs: 1
 isTransacted: true
 introducedVersion: 1.0
@@ -29,9 +29,6 @@ isCustomProcessingStepAllowedForOtherPublishers:
 modernFlowType: 1
 primaryEntity: none
 connectionReferences:
-- new_agent.shared_commondataserviceforapps.452693aea3c045549c4e2ed8960bf2ae
-- new_agent.shared_advancedapprovals.16eba165f43543e99bbe8c2cd7948675
-- new_agent.shared_teams.b3f11244e3ce4e0db7a95258fcb36b0f
 - new_agent.shared_commondataserviceforapps.452693aea3c045549c4e2ed8960bf2ae
 - new_agent.shared_advancedapprovals.16eba165f43543e99bbe8c2cd7948675
 - new_agent.shared_teams.b3f11244e3ce4e0db7a95258fcb36b0f
