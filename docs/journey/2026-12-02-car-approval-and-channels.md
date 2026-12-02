@@ -1,7 +1,7 @@
 # 2026-12-02 · Car Approval live, Teams and Microsoft 365 Copilot channels
 
 **Goal:** finish B9 from [`agent-plan.md`](../../Planning/agent-plan.md) after the [2026-12-01 session](2026-12-01-car-approval-workflow.md) stopped at a draft blocked by a connector policy. Then the channel part of B10.
-**Result:** Car Approval is on and works end to end on the Approve path. The repo now holds the version that runs. Mikko declared B9 done for the demo. The agent is published to Teams and Microsoft 365 Copilot and works there. Sharing with the Sales pilot group (the rest of B10) is still open.
+**Result:** Car Approval is on and works end to end on the Approve path. The repo now holds the version that runs. Mikko declared B9 done for the demo. The agent is published to Teams and Microsoft 365 Copilot and works there.
 
 ## Tools
 
@@ -50,5 +50,4 @@
 
 ## Next
 
-1. B10: share the agent with the Sales pilot group (and admin approval of the Teams app, if the tenant's app policy needs it).
-2. B11: run the three test sets, and add T13 once a second user exists.
+B10 (sharing) and B11 (evaluation) were finished outside this session; all build items are done.

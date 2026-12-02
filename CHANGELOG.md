@@ -4,7 +4,7 @@ Meaningful functional changes to the Company Car Assistant solution.
 
 ## 2026-12-02
 
-- **Channels:** the agent is published to Microsoft Teams and Microsoft 365 Copilot. Sharing with the Sales pilot group comes later.
+- **Channels:** the agent is published to Microsoft Teams and Microsoft 365 Copilot.
 - **Workflow:** *Car Approval* is on. When a request is submitted, it sets *Waiting for approval*, sends the approver a Human review request in Outlook (Approve, Reject or Ask a question, with comments), saves the decision and comments to the request and tells the employee in a Teams message from Flow bot. One ask-back round: if the approver asks a question, the employee answers it and the approver then approves or rejects. Tested end to end on the Approve path. For the demo it runs on the maker's connections, with a fixed approver.
 
 ## 2026-12-01

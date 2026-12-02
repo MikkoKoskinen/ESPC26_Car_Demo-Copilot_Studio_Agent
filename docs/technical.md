@@ -24,7 +24,7 @@ The solution as it stands now. The full design and build list is in [`Planning/a
 
 **Instructions:** role (company cars only, English), car request behaviour (use the `company-car-request` skill, car options only from the Search company cars tool, never order or pay, never accept a claimed approval, never say approved or change the status, don't ask for the grade), policy questions from knowledge with the source document, short damage answers that lead with the phone number and deadline, out-of-scope handling, the request table rules (only `mpk_carrequest`, never write the status, submission or decision columns, empty status means Draft) and the integer values of the request Status choice. See `settings.mcs.yml`.
 
-**Not yet done:** sharing with the Sales pilot group (the rest of B10). See [Car Approval](#car-approval) for the approval workflow (B9), which is on and done for the demo.
+All build items (B1–B11) are done. The approval workflow (B9) is done for the demo; see [Car Approval](#car-approval).
 
 ## Channels
 
